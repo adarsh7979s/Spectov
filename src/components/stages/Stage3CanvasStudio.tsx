@@ -148,21 +148,21 @@ export const Stage3CanvasStudio: React.FC = () => {
           className="w-full font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] bg-transparent text-[#141414] focus:outline-none border-b border-transparent focus:border-[#1351AA]"
         />
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <input
-            type="text"
-            value={state.unsavedWork.dashboardDescription}
-            onChange={(e) => {
-              updateState(prev => {
-                prev.unsavedWork.dashboardDescription = e.target.value;
-                prev.unsavedWork.dirtyFields['dashboardDescription'] = true;
-                return prev;
-              }, 'Updated dashboard description', 'unsavedWork.dashboardDescription');
-            }}
-            placeholder="Add operational notes..."
-            className="flex-1 text-xs text-[#6B6B66] bg-transparent focus:outline-none"
-          />
+        <input
+          type="text"
+          value={state.unsavedWork.dashboardDescription}
+          onChange={(e) => {
+            updateState(prev => {
+              prev.unsavedWork.dashboardDescription = e.target.value;
+              prev.unsavedWork.dirtyFields['dashboardDescription'] = true;
+              return prev;
+            }, 'Updated dashboard description', 'unsavedWork.dashboardDescription');
+          }}
+          placeholder="Add operational notes..."
+          className="w-full text-xs text-[#6B6B66] bg-transparent focus:outline-none"
+        />
 
+        <div className="flex items-center justify-end pt-1">
           {/* Minimal Action Bar */}
           <div className="flex flex-wrap items-center gap-1.5 flex-shrink-0">
           <div className="relative">
