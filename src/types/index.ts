@@ -139,6 +139,7 @@ export interface OperationalState {
       timestamp: number;
     }>;
   };
+  automations?: AutomationRule[];
 }
 
 export interface OperationalDelta {
@@ -161,6 +162,8 @@ export interface StateConflict {
   baseValue: any;
   localValue: any;
   remoteValue: any;
+  localPayload?: any;
+  remotePayload?: any;
   localDevice: { id: string; name: string; timestamp: number };
   remoteDevice: { id: string; name: string; timestamp: number };
   resolution?: 'keep_local' | 'keep_remote' | 'merge' | 'fork';

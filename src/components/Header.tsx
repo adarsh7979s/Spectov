@@ -3,28 +3,28 @@
 // ========================================================
 import React, { useState } from 'react';
 import { useOperationalState } from '../engine/StateContext';
-import { 
-  Laptop, 
-  Tablet, 
-  Smartphone, 
-  Wifi, 
-  WifiOff, 
-  CloudCheck, 
-  CloudAlert, 
-  RefreshCw, 
-  QrCode, 
-  History, 
-  Terminal, 
-  Zap, 
-  Columns, 
+import { buildMagicResumeUrl } from '../engine/portableState';
+import {
+  Laptop,
+  Tablet,
+  Smartphone,
+  Wifi,
+  WifiOff,
+  RefreshCw,
+  QrCode,
+  History,
+  Terminal,
+  Columns,
   AlertTriangle,
   RotateCcw,
   Sparkles,
   ChevronDown,
   Layers,
-  Flame
+  Flame,
+  Link2,
+  Check
 } from 'lucide-react';
-import { NetworkState, DeviceType } from '../types';
+import type { DeviceType } from '../types/index.ts';
 
 interface HeaderProps {
   onOpenQR: () => void;
@@ -57,6 +57,14 @@ export const Header: React.FC<HeaderProps> = ({
 
   const [showChaosMenu, setShowChaosMenu] = useState(false);
   const [showDevicePicker, setShowDevicePicker] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const handleCopyMagicLink = () => {
+    const url = buildMagicResumeUrl(state);
+    navigator.clipboard.writeText(url);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
 
   const devicePresets: Array<{ name: string; type: DeviceType }> = [
     { name: 'MacBook Pro 16" (Chrome)', type: 'desktop' },
@@ -209,6 +217,16 @@ export const Header: React.FC<HeaderProps> = ({
         >
           <Columns className="w-3.5 h-3.5" />
           <span className="hidden md:inline">Dual-Device Simulator</span>
+        </button>
+
+        {/* Copy Magic Resume Link */}
+        <button
+          onClick={handleCopyMagicLink}
+          title="Copy Portable Magic Resume Link (Open in Incognito or another device)"
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-indigo-500/50 text-xs font-semibold text-indigo-300 hover:text-white transition-colors"
+        >
+          {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Link2 className="w-3.5 h-3.5 text-indigo-400" />}
+          <span className="hidden xl:inline">{copiedLink ? 'Copied!' : 'Magic Link'}</span>
         </button>
 
         {/* QR Code Handoff Button */}

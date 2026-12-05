@@ -2,7 +2,7 @@
 // Real-Time Cross-Device Sync Mesh & Transport Engine
 // (WebSockets + BroadcastChannel + Offline Outbox)
 // ========================================================
-import { OperationalState, OperationalDelta, DeviceInfo, NetworkState, StateConflict } from '../types';
+import type { OperationalState, DeviceInfo, NetworkState, StateConflict } from '../types/index.ts';
 import { persistence } from './persistence';
 
 export interface SyncMessage {
@@ -31,6 +31,7 @@ export class SyncMesh {
   private ws: WebSocket | null = null;
   private broadcastChannel: BroadcastChannel | null = null;
   private currentDevice: DeviceInfo;
+  private sessionId = 'default_session';
   private networkState: NetworkState = 'online';
   private serverUrl: string;
   private isConnecting = false;
@@ -90,7 +91,7 @@ export class SyncMesh {
           type: 'DEVICE_HELLO',
           senderDeviceId: this.currentDevice.deviceId,
           senderDeviceName: this.currentDevice.deviceName,
-          payload: this.currentDevice,
+          payload: { ...this.currentDevice, sessionId: this.sessionId },
           timestamp: Date.now()
         });
 
@@ -155,8 +156,33 @@ export class SyncMesh {
     }, 4000);
   }
 
+  public updateDevice(device: DeviceInfo, sessionId?: string): void {
+    this.currentDevice = device;
+    if (sessionId) this.sessionId = sessionId;
+    this.registeredDevices.set(device.deviceId, device);
+    this.sendWireMessage({
+      type: 'DEVICE_HELLO',
+      senderDeviceId: device.deviceId,
+      senderDeviceName: device.deviceName,
+      payload: { ...device, sessionId: this.sessionId },
+      timestamp: Date.now()
+    });
+    this.notifyDeviceList();
+  }
+
+  public requestLatestState(sessionId: string): void {
+    this.sessionId = sessionId;
+    this.sendWireMessage({
+      type: 'REQUEST_LATEST_STATE',
+      senderDeviceId: this.currentDevice.deviceId,
+      senderDeviceName: this.currentDevice.deviceName,
+      payload: { sessionId },
+      timestamp: Date.now()
+    });
+  }
+
   // Handle incoming message from WS or BroadcastChannel
-  private handleIncomingMessage(msg: SyncMessage, source: 'websocket' | 'broadcast') {
+  private handleIncomingMessage(msg: SyncMessage, _source: 'websocket' | 'broadcast') {
     // Ignore self-echoes
     if (msg.senderDeviceId === this.currentDevice.deviceId) return;
 

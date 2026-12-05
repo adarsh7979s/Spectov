@@ -56,3 +56,4 @@ Use this step-by-step walkthrough for live hackathon judging, demo recording, or
 3. **Are automated tests passing?**
    - Run `node test/e2e_sync_test.js` (WebSocket mesh test)
    - Run `npx tsx test/conflict_resolver_test.js` (CRDT 3-way merge test)
+

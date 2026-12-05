@@ -73,12 +73,25 @@ wss.on('connection', (ws) => {
 
       if (msg.type === 'DEVICE_HELLO') {
         const devInfo = msg.payload;
+        const requestedSession = devInfo.sessionId || 'default_session';
         devices.set(devInfo.deviceId, devInfo);
         clients.set(ws, {
           deviceId: devInfo.deviceId,
           deviceName: devInfo.deviceName,
-          sessionId: 'default_session'
+          sessionId: requestedSession
         });
+
+        // If the session already has a masterState, send it to the newly joined device
+        const session = sessions.get(requestedSession);
+        if (session?.masterState && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({
+            type: 'STATE_UPDATE',
+            senderDeviceId: session.masterState.meta?.lastModifiedByDeviceId || 'server',
+            senderDeviceName: session.masterState.meta?.lastModifiedByDeviceName || 'Cloud Server',
+            payload: { state: session.masterState },
+            timestamp: Date.now()
+          }));
+        }
 
         // Broadcast updated device list to everyone
         broadcast({
@@ -88,6 +101,18 @@ wss.on('connection', (ws) => {
           payload: Array.from(devices.values()),
           timestamp: Date.now()
         });
+      } else if (msg.type === 'REQUEST_LATEST_STATE') {
+        const sId = msg.payload?.sessionId || 'default_session';
+        const session = sessions.get(sId);
+        if (session?.masterState && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({
+            type: 'STATE_UPDATE',
+            senderDeviceId: session.masterState.meta?.lastModifiedByDeviceId || 'server',
+            senderDeviceName: session.masterState.meta?.lastModifiedByDeviceName || 'Cloud Server',
+            payload: { state: session.masterState },
+            timestamp: Date.now()
+          }));
+        }
       } else if (msg.type === 'DEVICE_HEARTBEAT') {
         const client = clients.get(ws);
         if (client && devices.has(client.deviceId)) {
@@ -96,7 +121,6 @@ wss.on('connection', (ws) => {
           if (msg.payload?.networkState) d.networkState = msg.payload.networkState;
         }
       } else if (msg.type === 'STATE_UPDATE') {
-        const client = clients.get(ws);
         const incomingState = msg.payload.state;
         const sId = incomingState.meta?.sessionId || 'default_session';
         const session = getSession(sId);

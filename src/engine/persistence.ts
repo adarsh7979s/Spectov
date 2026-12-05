@@ -11,10 +11,15 @@ const WAL_KEY = 'statesync_write_ahead_log';
 
 class PersistenceEngine {
   private dbPromise: Promise<IDBDatabase> | null = null;
+  private latestStateGetter: (() => OperationalState) | null = null;
 
   constructor() {
     this.initIndexedDB();
     this.setupCrashGuard();
+  }
+
+  public registerLatestStateGetter(getter: () => OperationalState): void {
+    this.latestStateGetter = getter;
   }
 
   private initIndexedDB(): Promise<IDBDatabase> {
@@ -50,14 +55,19 @@ class PersistenceEngine {
   private setupCrashGuard() {
     if (typeof window === 'undefined') return;
 
-    window.addEventListener('beforeunload', () => {
-      // Emergency sync write
-      console.log('[StateSync WAL] Crash guard triggered: beforeunload');
-    });
+    const flushLatest = (reason: string) => {
+      if (this.latestStateGetter) {
+        this.saveWAL(this.latestStateGetter());
+      }
+      console.log(`[StateSync WAL] Crash guard triggered: ${reason}`);
+    };
+
+    window.addEventListener('beforeunload', () => flushLatest('beforeunload'));
+    window.addEventListener('pagehide', () => flushLatest('pagehide'));
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
-        console.log('[StateSync WAL] Tab hidden: ensuring state checkpoint committed');
+        flushLatest('visibilitychange:hidden');
       }
     });
   }
@@ -180,6 +190,13 @@ class PersistenceEngine {
     localStorage.removeItem(LOCALSTORAGE_KEY);
     localStorage.removeItem(WAL_KEY);
     localStorage.removeItem('statesync_offline_queue');
+    this.initIndexedDB()
+      .then(db => {
+        const tx = db.transaction([STORE_SNAPSHOTS, STORE_OUTBOX], 'readwrite');
+        tx.objectStore(STORE_SNAPSHOTS).clear();
+        tx.objectStore(STORE_OUTBOX).clear();
+      })
+      .catch(() => {});
   }
 }
 

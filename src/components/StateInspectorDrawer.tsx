@@ -11,8 +11,9 @@ interface StateInspectorDrawerProps {
 }
 
 export const StateInspectorDrawer: React.FC<StateInspectorDrawerProps> = ({ isOpen, onClose }) => {
-  const { state, currentDevice, networkState, conflicts } = useOperationalState();
+  const { state } = useOperationalState();
   const [copied, setCopied] = useState(false);
+  const canExport = state.permissions.simulatedRestrictions.canExport;
 
   if (!isOpen) return null;
 
@@ -23,6 +24,7 @@ export const StateInspectorDrawer: React.FC<StateInspectorDrawerProps> = ({ isOp
   };
 
   const downloadJson = () => {
+    if (!canExport) return;
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute('href', dataStr);
@@ -52,8 +54,9 @@ export const StateInspectorDrawer: React.FC<StateInspectorDrawerProps> = ({ isOp
           </button>
           <button
             onClick={downloadJson}
-            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300"
-            title="Download JSON Snapshot"
+            disabled={!canExport}
+            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed"
+            title={canExport ? 'Download JSON Snapshot' : 'Export disabled for Viewer role'}
           >
             <Download className="w-4 h-4" />
           </button>

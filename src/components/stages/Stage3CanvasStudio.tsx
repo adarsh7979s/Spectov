@@ -4,31 +4,34 @@
 // ========================================================
 import React, { useRef, useEffect } from 'react';
 import { useOperationalState } from '../../engine/StateContext';
-import { 
-  LayoutDashboard, 
-  Plus, 
-  Trash2, 
-  TrendingUp, 
-  BarChart2, 
-  PieChart, 
-  Sparkles, 
-  ArrowRight, 
-  ZoomIn, 
-  ZoomOut, 
-  Move, 
-  Edit3,
+import {
+  LayoutDashboard,
+  Plus,
+  Trash2,
+  TrendingUp,
+  BarChart2,
+  ArrowRight,
+  ZoomIn,
+  ZoomOut,
   Sliders,
-  CheckCircle,
-  Eye,
-  Info
+  Info,
+  Link2
 } from 'lucide-react';
-import { CanvasWidget } from '../../types';
+import type { CanvasWidget } from '../../types/index.ts';
 
 export const Stage3CanvasStudio: React.FC = () => {
   const { state, updateState, updatePath } = useOperationalState();
-  const widgets = state.unsavedWork.widgets;
+  const searchQuery = state.navigation.searchQuery.trim().toLowerCase();
+  const widgets = searchQuery
+    ? state.unsavedWork.widgets.filter(
+        w =>
+          w.title.toLowerCase().includes(searchQuery) ||
+          w.metric.toLowerCase().includes(searchQuery) ||
+          String(w.value).toLowerCase().includes(searchQuery)
+      )
+    : state.unsavedWork.widgets;
   const selectedWidgetId = state.selection.selectedWidgetIds[0] || null;
-  const selectedWidget = widgets.find(w => w.id === selectedWidgetId) || null;
+  const selectedWidget = state.unsavedWork.widgets.find(w => w.id === selectedWidgetId) || null;
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Synchronize scroll position into operational state (debounced)
@@ -36,14 +39,13 @@ export const Stage3CanvasStudio: React.FC = () => {
     const el = containerRef.current;
     if (!el) return;
 
-    // Restore scroll position on mount
     if (state.ui.scrollPosition.scrollTop > 0) {
       el.scrollTop = state.ui.scrollPosition.scrollTop;
     }
 
-    let timer: any = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
     const handleScroll = () => {
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
         updatePath('ui.scrollPosition.scrollTop', el.scrollTop, 'Scrolled viewport');
       }, 400);
@@ -52,9 +54,24 @@ export const Stage3CanvasStudio: React.FC = () => {
     el.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       el.removeEventListener('scroll', handleScroll);
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
     };
-  }, []);
+  }, [updatePath]);
+
+  // Apply remote scroll updates smoothly when changed externally
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    if (Math.abs(el.scrollTop - state.ui.scrollPosition.scrollTop) > 24) {
+      el.scrollTo({ top: state.ui.scrollPosition.scrollTop, behavior: 'smooth' });
+    }
+  }, [state.ui.scrollPosition.scrollTop]);
+
+  const zoom = state.ui.canvasPanZoom.zoom || 1;
+  const setZoom = (nextZoom: number) => {
+    const clamped = Math.min(1.25, Math.max(0.8, Math.round(nextZoom * 100) / 100));
+    updatePath('ui.canvasPanZoom.zoom', clamped, `Adjusted canvas zoom to ${Math.round(clamped * 100)}%`);
+  };
 
   // Widget selection handler
   const handleSelectWidget = (widgetId: string) => {
@@ -186,6 +203,25 @@ export const Stage3CanvasStudio: React.FC = () => {
             <BarChart2 className="w-3.5 h-3.5 text-emerald-400" />
             + Bar Chart
           </button>
+          <div className="flex items-center gap-1 pl-2 border-l border-slate-800">
+            <button
+              onClick={() => setZoom(zoom - 0.1)}
+              title="Zoom Out"
+              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
+            >
+              <ZoomOut className="w-3.5 h-3.5" />
+            </button>
+            <span className="text-[11px] font-mono text-slate-400 w-10 text-center">
+              {Math.round(zoom * 100)}%
+            </span>
+            <button
+              onClick={() => setZoom(zoom + 0.1)}
+              title="Zoom In"
+              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -203,7 +239,10 @@ export const Stage3CanvasStudio: React.FC = () => {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div
+            className="grid grid-cols-1 sm:grid-cols-2 gap-4 origin-top-left transition-transform duration-200"
+            style={{ transform: `scale(${zoom})` }}
+          >
             {widgets.map(widget => {
               const isSelected = widget.id === selectedWidgetId;
 
@@ -228,8 +267,14 @@ export const Stage3CanvasStudio: React.FC = () => {
                   {/* Header */}
                   <div className="flex items-center justify-between mb-3 pr-10">
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-slate-500 font-mono">
+                      <span className="text-[10px] uppercase font-bold text-slate-500 font-mono flex items-center gap-1.5">
                         {widget.metric}
+                        {widget.formulaId && (
+                          <span className="inline-flex items-center gap-0.5 text-indigo-400 lowercase" title="Live linked to Stage 2 formula">
+                            <Link2 className="w-3 h-3" />
+                            live
+                          </span>
+                        )}
                       </span>
                       <h4 className="text-sm font-bold text-white leading-tight">
                         {widget.title}

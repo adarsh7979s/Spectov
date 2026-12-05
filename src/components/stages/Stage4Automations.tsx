@@ -3,38 +3,48 @@
 // ========================================================
 import React, { useState } from 'react';
 import { useOperationalState } from '../../engine/StateContext';
-import { BellRing, Plus, MessageSquare, Mail, Webhook, ArrowRight, ShieldCheck, Check } from 'lucide-react';
-import { AutomationRule } from '../../types';
+import { initialAutomations } from '../../engine/defaultState';
+import { BellRing, Plus, MessageSquare, Mail, Webhook, ArrowRight, Check } from 'lucide-react';
+import type { AutomationRule } from '../../types/index.ts';
 
 export const Stage4Automations: React.FC = () => {
   const { state, updateState, updatePath } = useOperationalState();
+  const rules = state.automations && state.automations.length > 0 ? state.automations : initialAutomations;
 
-  const [rules, setRules] = useState<AutomationRule[]>([
-    {
-      id: 'rule-1',
-      name: 'High Churn Alert Threshold',
-      triggerMetric: 'Churn Rate',
-      condition: '>',
-      threshold: 2.5,
-      action: 'slack',
-      recipient: '#growth-executives',
-      enabled: true
-    },
-    {
-      id: 'rule-2',
-      name: 'ARR Milestone Notification',
-      triggerMetric: 'Gross ARR',
-      condition: '>',
-      threshold: 2500000,
-      action: 'email',
-      recipient: 'cfo@pulseanalytics.io',
-      enabled: true
-    }
-  ]);
+  const [newRuleName, setNewRuleName] = useState('');
+  const [newRecipient, setNewRecipient] = useState('#ops-alerts');
 
   const toggleRule = (id: string) => {
-    setRules(prev => prev.map(r => r.id === id ? { ...r, enabled: !r.enabled } : r));
-    updatePath('unsavedWork.dirtyFields.automations', true, `Toggled automation rule ${id}`);
+    updateState(prev => {
+      const current = prev.automations && prev.automations.length > 0 ? prev.automations : [...initialAutomations];
+      prev.automations = current.map(r => (r.id === id ? { ...r, enabled: !r.enabled } : r));
+      prev.unsavedWork.dirtyFields.automations = true;
+      prev.unsavedWork.uncommittedEditsCount = (prev.unsavedWork.uncommittedEditsCount || 0) + 1;
+      return prev;
+    }, `Toggled automation rule ${id}`, 'automations');
+  };
+
+  const handleAddRule = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newRuleName.trim()) return;
+    const rule: AutomationRule = {
+      id: 'rule-' + Date.now().toString(36),
+      name: newRuleName.trim(),
+      triggerMetric: 'Net Expansion MRR',
+      condition: '>',
+      threshold: 200000,
+      action: 'slack',
+      recipient: newRecipient.trim() || '#ops-alerts',
+      enabled: true
+    };
+    updateState(prev => {
+      const current = prev.automations && prev.automations.length > 0 ? prev.automations : [...initialAutomations];
+      prev.automations = [...current, rule];
+      prev.unsavedWork.dirtyFields.automations = true;
+      prev.unsavedWork.uncommittedEditsCount = (prev.unsavedWork.uncommittedEditsCount || 0) + 1;
+      return prev;
+    }, `Added automation rule "${rule.name}"`, 'automations');
+    setNewRuleName('');
   };
 
   return (
@@ -46,7 +56,7 @@ export const Stage4Automations: React.FC = () => {
             Stage 4: Operational Automations & Alert Routing
           </h2>
           <p className="text-xs text-slate-400 mt-1">
-            Real-time threshold triggers and notification channels configured during this working session.
+            Real-time threshold triggers synced across devices and preserved across browser crashes.
           </p>
         </div>
       </div>
@@ -68,7 +78,9 @@ export const Stage4Automations: React.FC = () => {
                   {rule.name}
                 </h4>
                 <p className="text-xs text-slate-400 font-mono mt-1">
-                  IF <span className="text-amber-300">{rule.triggerMetric}</span> {rule.condition} <span className="text-emerald-400">{rule.threshold.toLocaleString()}</span> THEN send to <span className="text-indigo-300">{rule.recipient}</span>
+                  IF <span className="text-amber-300">{rule.triggerMetric}</span> {rule.condition}{' '}
+                  <span className="text-emerald-400">{rule.threshold.toLocaleString()}</span> THEN send to{' '}
+                  <span className="text-indigo-300">{rule.recipient}</span>
                 </p>
               </div>
             </div>
@@ -89,6 +101,30 @@ export const Stage4Automations: React.FC = () => {
           </div>
         ))}
       </div>
+
+      <form onSubmit={handleAddRule} className="p-4 rounded-xl bg-slate-900/40 border border-dashed border-slate-800 flex flex-col sm:flex-row gap-3">
+        <input
+          type="text"
+          placeholder="New Alert Rule Name (e.g. Runway < 18 Months)"
+          value={newRuleName}
+          onChange={(e) => setNewRuleName(e.target.value)}
+          className="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500"
+        />
+        <input
+          type="text"
+          placeholder="Channel (e.g. #ops-alerts)"
+          value={newRecipient}
+          onChange={(e) => setNewRecipient(e.target.value)}
+          className="sm:w-48 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-indigo-200 focus:outline-none focus:border-indigo-500"
+        />
+        <button
+          type="submit"
+          className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          Add Alert Rule
+        </button>
+      </form>
 
       <div className="flex justify-between pt-4 border-t border-slate-800">
         <button

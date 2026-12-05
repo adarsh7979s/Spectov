@@ -1,7 +1,9 @@
 // ========================================================
 // Time-Travel & Operational Event Sourcing Engine
 // ========================================================
-import { OperationalState } from '../types';
+import type { OperationalState } from '../types/index.ts';
+
+const TIMEMACHINE_STORAGE_KEY = 'statesync_timemachine_checkpoints';
 
 export interface HistoryCheckpoint {
   id: string;
@@ -20,12 +22,44 @@ export class TimeMachine {
   private maxCheckpoints = 40;
 
   constructor(initialState?: OperationalState) {
-    if (initialState) {
+    const hydrated = this.loadFromStorage();
+    if (hydrated.length > 0) {
+      this.checkpoints = hydrated;
+    } else if (initialState) {
       this.recordCheckpoint(
         initialState,
         'Initial Session Start',
         'Session bootstrapped on primary device'
       );
+    }
+  }
+
+  private loadFromStorage(): HistoryCheckpoint[] {
+    if (typeof localStorage === 'undefined') return [];
+    try {
+      const raw = localStorage.getItem(TIMEMACHINE_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private saveToStorage(): void {
+    if (typeof localStorage === 'undefined') return;
+    try {
+      localStorage.setItem(TIMEMACHINE_STORAGE_KEY, JSON.stringify(this.checkpoints));
+    } catch {
+      // Ignore quota errors by trimming older checkpoints
+      if (this.checkpoints.length > 10) {
+        this.checkpoints = this.checkpoints.slice(0, 10);
+        try {
+          localStorage.setItem(TIMEMACHINE_STORAGE_KEY, JSON.stringify(this.checkpoints));
+        } catch {
+          // noop
+        }
+      }
     }
   }
 
@@ -51,6 +85,7 @@ export class TimeMachine {
     if (this.checkpoints.length > this.maxCheckpoints) {
       this.checkpoints.pop();
     }
+    this.saveToStorage();
 
     return checkpoint;
   }
@@ -65,6 +100,9 @@ export class TimeMachine {
 
   public clear(): void {
     this.checkpoints = [];
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(TIMEMACHINE_STORAGE_KEY);
+    }
   }
 }
 

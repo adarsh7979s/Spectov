@@ -1,5 +1,7 @@
 import { ConflictResolver } from '../src/engine/conflictResolver.ts';
 import { createDefaultState } from '../src/engine/defaultState.ts';
+import { evaluateFormulaExpression } from '../src/engine/formulaEngine.ts';
+import { encodePortableState, decodePortableState } from '../src/engine/portableState.ts';
 
 function runConflictTests() {
   console.log('>>> [TEST] Running 3-Way Merge & CRDT Conflict Resolver Verification...\n');
@@ -65,7 +67,53 @@ function runConflictTests() {
   }
   console.log('✔ Resolution choices (Keep Remote & Fork) PASSED.\n');
 
-  console.log('🎉 ALL CONFLICT RESOLUTION TESTS PASSED PERFECTLY!\n');
+  // Case 4: Widget conflict resolution (keep_remote & merge_both)
+  console.log('Test 4: Widget conflict detection & resolution...');
+  const wLocal = JSON.parse(JSON.stringify(baseState));
+  const wRemote = JSON.parse(JSON.stringify(baseState));
+  wLocal.unsavedWork.widgets[0].value = '$190,000';
+  wRemote.unsavedWork.widgets[0].value = '$205,000';
+  const mergeWidget = ConflictResolver.threeWayMerge(baseState, wLocal, wRemote);
+  if (!mergeWidget.hasConflicts || !mergeWidget.conflicts.some(c => c.path.startsWith('unsavedWork.widgets.'))) {
+    throw new Error('Expected widget conflict to be detected!');
+  }
+  const widgetConflict = mergeWidget.conflicts.find(c => c.path.startsWith('unsavedWork.widgets.'));
+  const resolvedWidgetRemote = ConflictResolver.resolveConflict(mergeWidget.mergedState, widgetConflict, 'keep_remote');
+  if (resolvedWidgetRemote.unsavedWork.widgets[0].value !== '$205,000') {
+    throw new Error('Widget keep_remote resolution failed!');
+  }
+  const resolvedWidgetBoth = ConflictResolver.resolveConflict(mergeWidget.mergedState, widgetConflict, 'merge_both');
+  if (resolvedWidgetBoth.unsavedWork.widgets.length !== mergeWidget.mergedState.unsavedWork.widgets.length + 1) {
+    throw new Error('Widget merge_both should preserve both widgets!');
+  }
+  console.log('✔ Widget conflict resolution PASSED.\n');
+
+  // Case 5: Safe formula evaluation engine
+  console.log('Test 5: Live recursive-descent formula evaluator...');
+  const f1 = evaluateFormulaExpression('SUM(NewMRR, ExpansionMRR) - ChurnMRR', 'Net Expansion MRR');
+  if (f1.status !== 'valid' || f1.numericValue !== 184520 || f1.formattedOutput !== '$184,520') {
+    throw new Error(`Unexpected MRR formula result: ${JSON.stringify(f1)}`);
+  }
+  const f2 = evaluateFormulaExpression('CashReserves / (GrossBurnRate * 1.08)', 'Magic Runway Ratio');
+  if (f2.status !== 'valid' || Math.abs(f2.numericValue - 28.4) > 0.05) {
+    throw new Error(`Unexpected runway result: ${JSON.stringify(f2)}`);
+  }
+  const fErr = evaluateFormulaExpression('100 / 0', 'Bad');
+  if (fErr.status !== 'error') {
+    throw new Error('Division by zero should return error status!');
+  }
+  console.log('✔ Safe formula evaluator PASSED.\n');
+
+  // Case 6: Portable Magic Resume Link round-trip
+  console.log('Test 6: Portable state URL token round-trip...');
+  const token = encodePortableState(resolvedWidgetRemote);
+  const decoded = decodePortableState(token);
+  if (!decoded || decoded.meta.sessionId !== resolvedWidgetRemote.meta.sessionId || decoded.unsavedWork.widgets[0].value !== '$205,000') {
+    throw new Error('Portable state round-trip failed!');
+  }
+  console.log('✔ Portable Magic Resume Link round-trip PASSED.\n');
+
+  console.log('🎉 ALL TESTS PASSED PERFECTLY!\n');
 }
 
 runConflictTests();

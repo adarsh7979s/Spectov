@@ -1,4 +1,4 @@
-import { OperationalState, CanvasWidget, MetricFormula } from '../types';
+import type { OperationalState, CanvasWidget, MetricFormula, AutomationRule } from '../types/index.ts';
 
 export const initialWidgets: CanvasWidget[] = [
   {
@@ -102,6 +102,29 @@ export const initialFormulas: MetricFormula[] = [
   }
 ];
 
+export const initialAutomations: AutomationRule[] = [
+  {
+    id: 'rule-1',
+    name: 'High Churn Alert Threshold',
+    triggerMetric: 'Churn Rate',
+    condition: '>',
+    threshold: 2.5,
+    action: 'slack',
+    recipient: '#growth-executives',
+    enabled: true
+  },
+  {
+    id: 'rule-2',
+    name: 'ARR Milestone Notification',
+    triggerMetric: 'Gross ARR',
+    condition: '>',
+    threshold: 2500000,
+    action: 'email',
+    recipient: 'cfo@pulseanalytics.io',
+    enabled: true
+  }
+];
+
 export const createDefaultState = (deviceId: string, deviceName: string): OperationalState => ({
   meta: {
     sessionId: 'session_prod_' + Math.random().toString(36).substring(2, 8),
@@ -180,6 +203,7 @@ export const createDefaultState = (deviceId: string, deviceName: string): Operat
       { id: 'op-1', op: 'add_filter', target: 'Enterprise Accounts', timestamp: Date.now() - 120000 },
       { id: 'op-2', op: 'reorder_kpis', target: 'MRR -> NRR', timestamp: Date.now() - 60000 }
     ]
-  }
+  },
+  automations: initialAutomations
 });
 

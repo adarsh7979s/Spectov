@@ -1,7 +1,7 @@
 // ========================================================
 // Conflict Detection & 3-Way Merge Resolution Engine
 // ========================================================
-import { OperationalState, StateConflict, CanvasWidget } from '../types';
+import type { OperationalState, StateConflict, CanvasWidget, MetricFormula, AutomationRule } from '../types/index.ts';
 
 export interface MergeResult {
   hasConflicts: boolean;
@@ -111,9 +111,12 @@ export class ConflictResolver {
           // Newly added on local -> keep!
           mergedWidgets.push(wLocal);
           autoResolvedFields.push(`Added widget "${wLocal.title}" from local`);
+        } else if (JSON.stringify(wLocal) === JSON.stringify(wBase)) {
+          // Deleted on remote and untouched locally -> honor remote deletion
+          autoResolvedFields.push(`Removed widget "${wLocal.title}" deleted on remote`);
         } else {
-          // Deleted on remote? We flag or keep
           mergedWidgets.push(wLocal);
+          autoResolvedFields.push(`Kept locally modified widget "${wLocal.title}"`);
         }
       } else if (!wLocal && wRemote) {
         // Exists in remote only
@@ -121,6 +124,9 @@ export class ConflictResolver {
           // Newly added on remote -> keep!
           mergedWidgets.push(wRemote);
           autoResolvedFields.push(`Merged newly created widget "${wRemote.title}" from remote`);
+        } else if (JSON.stringify(wRemote) !== JSON.stringify(wBase)) {
+          mergedWidgets.push(wRemote);
+          autoResolvedFields.push(`Restored widget "${wRemote.title}" edited on remote`);
         }
       } else if (wLocal && wRemote) {
         // Exists in both: compare content
@@ -142,9 +148,11 @@ export class ConflictResolver {
               id: 'conflict_widget_' + wId,
               path: `unsavedWork.widgets.${wId}`,
               fieldLabel: `Widget "${wLocal.title}" Layout & Value`,
-              baseValue: wBase?.value || 'N/A',
-              localValue: wLocal.value + ` (pos: ${wLocal.x},${wLocal.y})`,
-              remoteValue: wRemote.value + ` (pos: ${wRemote.x},${wRemote.y})`,
+              baseValue: wBase ? `${wBase.title}: ${wBase.value}` : 'N/A',
+              localValue: `${wLocal.title}: ${wLocal.value} (pos: ${wLocal.x},${wLocal.y})`,
+              remoteValue: `${wRemote.title}: ${wRemote.value} (pos: ${wRemote.x},${wRemote.y})`,
+              localPayload: wLocal,
+              remotePayload: wRemote,
               localDevice: {
                 id: local.meta.lastModifiedByDeviceId,
                 name: local.meta.lastModifiedByDeviceName,
@@ -164,19 +172,99 @@ export class ConflictResolver {
     }
     merged.unsavedWork.widgets = mergedWidgets;
 
-    // 4. Temporary Calculations (Formulas) Merge
-    const localFormulasMap = new Map(local.temporaryCalculations.formulas.map(f => [f.id, f]));
-    const remoteFormulasMap = new Map(remote.temporaryCalculations.formulas.map(f => [f.id, f]));
-    const mergedFormulas = [...local.temporaryCalculations.formulas];
+    // 4. Temporary Calculations (Formulas) 3-Way Merge
+    const baseFormulasMap = new Map<string, MetricFormula>(base.temporaryCalculations.formulas.map(f => [f.id, f]));
+    const localFormulasMap = new Map<string, MetricFormula>(local.temporaryCalculations.formulas.map(f => [f.id, f]));
+    const remoteFormulasMap = new Map<string, MetricFormula>(remote.temporaryCalculations.formulas.map(f => [f.id, f]));
+    const allFormulaIds = Array.from(new Set([...localFormulasMap.keys(), ...remoteFormulasMap.keys()]));
+    const mergedFormulas: MetricFormula[] = [];
 
-    // Add any unique formula created on remote
-    for (const [fId, rf] of remoteFormulasMap.entries()) {
-      if (!localFormulasMap.has(fId)) {
-        mergedFormulas.push(rf);
-        autoResolvedFields.push(`Merged new formula "${rf.name}" from remote`);
+    for (const fId of allFormulaIds) {
+      const fLocal = localFormulasMap.get(fId);
+      const fRemote = remoteFormulasMap.get(fId);
+      const fBase = baseFormulasMap.get(fId);
+
+      if (fLocal && !fRemote) {
+        if (!fBase || JSON.stringify(fLocal) !== JSON.stringify(fBase)) {
+          mergedFormulas.push(fLocal);
+        }
+      } else if (!fLocal && fRemote) {
+        if (!fBase) {
+          mergedFormulas.push(fRemote);
+          autoResolvedFields.push(`Merged new formula "${fRemote.name}" from remote`);
+        }
+      } else if (fLocal && fRemote) {
+        if (JSON.stringify(fLocal) === JSON.stringify(fRemote)) {
+          mergedFormulas.push(fLocal);
+        } else if (JSON.stringify(fLocal) === JSON.stringify(fBase)) {
+          mergedFormulas.push(fRemote);
+          autoResolvedFields.push(`Updated formula "${fRemote.name}" from remote`);
+        } else if (JSON.stringify(fRemote) === JSON.stringify(fBase)) {
+          mergedFormulas.push(fLocal);
+        } else {
+          conflicts.push({
+            id: 'conflict_formula_' + fId,
+            path: `temporaryCalculations.formulas.${fId}`,
+            fieldLabel: `Formula "${fLocal.name}"`,
+            baseValue: fBase?.expression || 'N/A',
+            localValue: fLocal.expression,
+            remoteValue: fRemote.expression,
+            localPayload: fLocal,
+            remotePayload: fRemote,
+            localDevice: {
+              id: local.meta.lastModifiedByDeviceId,
+              name: local.meta.lastModifiedByDeviceName,
+              timestamp: local.meta.lastModifiedAt
+            },
+            remoteDevice: {
+              id: remote.meta.lastModifiedByDeviceId,
+              name: remote.meta.lastModifiedByDeviceName,
+              timestamp: remote.meta.lastModifiedAt
+            }
+          });
+          mergedFormulas.push(fLocal);
+        }
       }
     }
     merged.temporaryCalculations.formulas = mergedFormulas;
+
+    // 4b. Scratchpad Notes 3-Way Merge
+    if (local.temporaryCalculations.scratchpadNotes !== remote.temporaryCalculations.scratchpadNotes) {
+      if (local.temporaryCalculations.scratchpadNotes === base.temporaryCalculations.scratchpadNotes) {
+        merged.temporaryCalculations.scratchpadNotes = remote.temporaryCalculations.scratchpadNotes;
+        autoResolvedFields.push('Scratchpad Notes (applied remote edit)');
+      } else if (remote.temporaryCalculations.scratchpadNotes !== base.temporaryCalculations.scratchpadNotes) {
+        merged.temporaryCalculations.scratchpadNotes =
+          `${local.temporaryCalculations.scratchpadNotes}\n\n// --- Merged from ${remote.meta.lastModifiedByDeviceName} ---\n${remote.temporaryCalculations.scratchpadNotes}`;
+        autoResolvedFields.push('Scratchpad Notes (auto-merged both devices)');
+      }
+    }
+
+    // 4c. Filter Pills & Automations Set Merge
+    const baseFilters = new Set(base.navigation.filterPills);
+    const localFilters = new Set(local.navigation.filterPills);
+    const remoteFilters = new Set(remote.navigation.filterPills);
+    const unionFilters = Array.from(new Set([...localFilters, ...remoteFilters])).filter(
+      f => !(baseFilters.has(f) && (!localFilters.has(f) || !remoteFilters.has(f)))
+    );
+    if (JSON.stringify(unionFilters) !== JSON.stringify(local.navigation.filterPills)) {
+      merged.navigation.filterPills = unionFilters;
+      autoResolvedFields.push('Data Filters (3-way set merged)');
+    }
+
+    const baseRules = new Map<string, AutomationRule>((base.automations || []).map(r => [r.id, r]));
+    const localRules = new Map<string, AutomationRule>((local.automations || []).map(r => [r.id, r]));
+    const remoteRules = new Map<string, AutomationRule>((remote.automations || []).map(r => [r.id, r]));
+    const allRuleIds = Array.from(new Set([...localRules.keys(), ...remoteRules.keys()]));
+    if (allRuleIds.length > 0) {
+      merged.automations = allRuleIds.map(id => {
+        const rL = localRules.get(id);
+        const rR = remoteRules.get(id);
+        const rB = baseRules.get(id);
+        if (rL && rR && JSON.stringify(rL) === JSON.stringify(rB)) return rR;
+        return (rL || rR)!;
+      });
+    }
 
     // 5. In-flight jobs: retain most recent progress
     if (remote.partiallyCompletedActions.inFlightJob && local.partiallyCompletedActions.inFlightJob) {
@@ -210,12 +298,41 @@ export class ConflictResolver {
       if (conflict.path === 'unsavedWork.dashboardTitle') {
         updated.unsavedWork.dashboardTitle = conflict.remoteValue;
       } else if (conflict.path === 'workflow.currentStep') {
-        const stepNum = parseInt(conflict.remoteValue.replace('Stage ', ''), 10);
+        const stepNum = parseInt(String(conflict.remoteValue).replace('Stage ', ''), 10);
         if (!isNaN(stepNum)) updated.workflow.currentStep = stepNum;
+      } else if (conflict.path.startsWith('unsavedWork.widgets.') && conflict.remotePayload) {
+        const wId = conflict.path.replace('unsavedWork.widgets.', '');
+        const idx = updated.unsavedWork.widgets.findIndex(w => w.id === wId);
+        if (idx >= 0) updated.unsavedWork.widgets[idx] = conflict.remotePayload;
+        else updated.unsavedWork.widgets.push(conflict.remotePayload);
+      } else if (conflict.path.startsWith('temporaryCalculations.formulas.') && conflict.remotePayload) {
+        const fId = conflict.path.replace('temporaryCalculations.formulas.', '');
+        const idx = updated.temporaryCalculations.formulas.findIndex(f => f.id === fId);
+        if (idx >= 0) updated.temporaryCalculations.formulas[idx] = conflict.remotePayload;
+        else updated.temporaryCalculations.formulas.push(conflict.remotePayload);
       }
     } else if (choice === 'merge_both') {
       if (conflict.path === 'unsavedWork.dashboardTitle') {
         updated.unsavedWork.dashboardTitle = `${conflict.localValue} & ${conflict.remoteValue}`;
+      } else if (conflict.path === 'workflow.currentStep') {
+        const localNum = parseInt(String(conflict.localValue).replace('Stage ', ''), 10);
+        const remoteNum = parseInt(String(conflict.remoteValue).replace('Stage ', ''), 10);
+        if (!isNaN(localNum) && !isNaN(remoteNum)) {
+          updated.workflow.currentStep = Math.max(localNum, remoteNum);
+        }
+      } else if (conflict.path.startsWith('unsavedWork.widgets.') && conflict.remotePayload) {
+        // Preserve both as separate side-by-side widgets
+        const clonedRemote = JSON.parse(JSON.stringify(conflict.remotePayload)) as CanvasWidget;
+        clonedRemote.id = `${clonedRemote.id}-merged`;
+        clonedRemote.title = `${clonedRemote.title} (Remote)`;
+        clonedRemote.isDraft = true;
+        updated.unsavedWork.widgets.push(clonedRemote);
+      } else if (conflict.path.startsWith('temporaryCalculations.formulas.') && conflict.remotePayload) {
+        const clonedRemote = JSON.parse(JSON.stringify(conflict.remotePayload)) as MetricFormula;
+        clonedRemote.id = `${clonedRemote.id}-merged`;
+        clonedRemote.name = `${clonedRemote.name} (Remote Variant)`;
+        clonedRemote.isDirty = true;
+        updated.temporaryCalculations.formulas.push(clonedRemote);
       }
     } else if (choice === 'fork') {
       // Fork into alternate branch

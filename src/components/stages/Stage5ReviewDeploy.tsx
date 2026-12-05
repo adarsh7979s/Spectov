@@ -46,6 +46,7 @@ export const Stage5ReviewDeploy: React.FC = () => {
       prev.permissions.currentRole = role;
       prev.permissions.simulatedRestrictions.canPublish = role === 'Admin';
       prev.permissions.simulatedRestrictions.canEditFormulas = role !== 'Viewer';
+      prev.permissions.simulatedRestrictions.canExport = role !== 'Viewer';
       return prev;
     }, `Switched operational role to ${role}`);
   };
