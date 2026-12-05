@@ -4,7 +4,6 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
-  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {
@@ -13,16 +12,12 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
-        obsidian: {
-          ground: '#07080A',
-          surface: '#0E1014',
-          elevated: '#15181E',
-          muted: '#8E929B',
-        },
-        ambercore: {
-          DEFAULT: '#E8913C',
-          coral: '#FF5A3A',
-          soft: '#F5B87A',
+        stoneground: '#ECECE8',
+        paper: '#F7F7F5',
+        ink: '#141414',
+        cobalt: {
+          DEFAULT: '#1351AA',
+          hover: '#0F428D',
         },
       },
       transitionTimingFunction: {

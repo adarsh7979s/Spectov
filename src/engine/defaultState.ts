@@ -14,7 +14,7 @@ export const initialWidgets: CanvasWidget[] = [
     y: 0,
     w: 3,
     h: 2,
-    color: '#E8913C'
+    color: '#1351AA'
   },
   {
     id: 'w-kpi-2',
@@ -29,7 +29,7 @@ export const initialWidgets: CanvasWidget[] = [
     y: 0,
     w: 3,
     h: 2,
-    color: '#22C55E'
+    color: '#15803D'
   },
   {
     id: 'w-chart-1',
@@ -43,7 +43,7 @@ export const initialWidgets: CanvasWidget[] = [
     y: 2,
     w: 6,
     h: 4,
-    color: '#E8913C',
+    color: '#1351AA',
     isDraft: true // Marked as unsaved draft edit
   },
   {
@@ -58,7 +58,7 @@ export const initialWidgets: CanvasWidget[] = [
     y: 0,
     w: 6,
     h: 3,
-    color: '#38BDF8'
+    color: '#141414'
   },
   {
     id: 'w-donut-1',
@@ -72,7 +72,7 @@ export const initialWidgets: CanvasWidget[] = [
     y: 3,
     w: 6,
     h: 3,
-    color: '#F4F4F5',
+    color: '#1351AA',
     isDraft: false
   }
 ];

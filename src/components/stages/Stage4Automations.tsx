@@ -49,46 +49,46 @@ export const Stage4Automations: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto p-4 sm:p-6 animate-spring-up">
+    <div className="space-y-6 max-w-5xl mx-auto p-6 sm:p-8 animate-spring-up">
       <SectionIndex
         index="04"
         label="Operational Automations"
         rightSlot={
-          <span className="font-mono text-[10px] text-[#22C55E]">
+          <span className="font-mono text-[10px] text-[#15803D] font-semibold">
             {rules.filter(r => r.enabled).length}/{rules.length} ACTIVE
           </span>
         }
       />
 
       <div>
-        <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[#FAFAFA]">
+        <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[#141414]">
           Threshold Triggers & Alert Routing
         </h2>
-        <p className="text-xs text-[#8E929B] mt-1">
+        <p className="text-xs text-[#6B6B66] mt-1">
           Persisted rule configurations synced across connected sessions and browser crashes.
         </p>
       </div>
 
-      <div className="divide-y divide-white/[0.07] border border-white/[0.09] rounded-xl overflow-hidden bg-[#0E1014]">
+      <div className="divide-y divide-[#141414]/[0.08] border border-[#141414]/[0.12] rounded-xl overflow-hidden bg-[#F7F7F5] shadow-sm">
         {rules.map(rule => (
           <div
             key={rule.id}
-            className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#13161C] transition-colors"
+            className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white transition-colors"
           >
             <div className="flex items-start gap-3.5">
-              <div className="p-2 rounded-lg bg-[#07080A] border border-white/[0.09] text-[#E8913C] flex-shrink-0">
-                {rule.action === 'slack' && <MessageSquare className="w-4 h-4 text-[#22C55E]" />}
-                {rule.action === 'email' && <Mail className="w-4 h-4 text-[#E8913C]" />}
-                {rule.action === 'webhook' && <Webhook className="w-4 h-4 text-[#38BDF8]" />}
+              <div className="p-2 rounded-lg bg-[#ECECE8] border border-[#141414]/[0.1] flex-shrink-0">
+                {rule.action === 'slack' && <MessageSquare className="w-4 h-4 text-[#15803D]" />}
+                {rule.action === 'email' && <Mail className="w-4 h-4 text-[#1351AA]" />}
+                {rule.action === 'webhook' && <Webhook className="w-4 h-4 text-[#141414]" />}
               </div>
               <div>
-                <h4 className="text-sm font-semibold text-[#FAFAFA] leading-tight">
+                <h4 className="text-sm font-semibold text-[#141414] leading-tight">
                   {rule.name}
                 </h4>
-                <p className="text-xs text-[#8E929B] font-mono mt-1">
-                  IF <span className="text-[#E8913C]">{rule.triggerMetric}</span> {rule.condition}{' '}
-                  <span className="text-[#22C55E]">{rule.threshold.toLocaleString()}</span> →{' '}
-                  <span className="text-[#FAFAFA]">{rule.recipient}</span>
+                <p className="text-xs text-[#6B6B66] font-mono mt-1">
+                  IF <span className="text-[#1351AA] font-semibold">{rule.triggerMetric}</span> {rule.condition}{' '}
+                  <span className="text-[#15803D] font-semibold">{rule.threshold.toLocaleString()}</span> →{' '}
+                  <span className="text-[#141414]">{rule.recipient}</span>
                 </p>
               </div>
             </div>
@@ -97,8 +97,8 @@ export const Stage4Automations: React.FC = () => {
               onClick={() => toggleRule(rule.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold flex items-center gap-1.5 border transition-colors self-start sm:self-center ${
                 rule.enabled
-                  ? 'bg-[#22C55E]/10 text-[#22C55E] border-[#22C55E]/35'
-                  : 'bg-[#07080A] text-[#6E737D] border-white/[0.08]'
+                  ? 'bg-[#16A34A]/10 text-[#15803D] border-[#16A34A]/35'
+                  : 'bg-white text-[#73736D] border-[#141414]/[0.12]'
               }`}
             >
               {rule.enabled && <Check className="w-3.5 h-3.5" />}
@@ -108,41 +108,41 @@ export const Stage4Automations: React.FC = () => {
         ))}
       </div>
 
-      <form onSubmit={handleAddRule} className="p-3.5 rounded-xl bg-[#0E1014] border border-dashed border-white/[0.12] flex flex-col sm:flex-row gap-2.5">
+      <form onSubmit={handleAddRule} className="p-3.5 rounded-xl bg-[#F7F7F5] border border-dashed border-[#141414]/[0.2] flex flex-col sm:flex-row gap-2.5">
         <input
           type="text"
           placeholder="New Alert Rule Name (e.g. Runway < 18 Months)"
           value={newRuleName}
           onChange={(e) => setNewRuleName(e.target.value)}
-          className="flex-1 px-3 py-2 rounded-lg bg-[#07080A] border border-white/[0.09] text-xs text-[#FAFAFA] focus:outline-none focus:border-[#E8913C]/60"
+          className="flex-1 px-3 py-2 rounded-lg bg-white border border-[#141414]/[0.12] text-xs text-[#141414] focus:outline-none focus:border-[#1351AA]"
         />
         <input
           type="text"
           placeholder="Channel (e.g. #ops-alerts)"
           value={newRecipient}
           onChange={(e) => setNewRecipient(e.target.value)}
-          className="sm:w-48 px-3 py-2 rounded-lg bg-[#07080A] border border-white/[0.09] font-mono text-xs text-[#E4E4E7] focus:outline-none focus:border-[#E8913C]/60"
+          className="sm:w-48 px-3 py-2 rounded-lg bg-white border border-[#141414]/[0.12] font-mono text-xs text-[#141414] focus:outline-none focus:border-[#1351AA]"
         />
         <button
           type="submit"
-          className="btn-keycap px-3.5 py-2 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5"
+          className="btn-cobalt px-3.5 py-2 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5"
         >
           <Plus className="w-3.5 h-3.5" />
           Add Rule
         </button>
       </form>
 
-      <div className="flex justify-between pt-4 border-t border-white/[0.08]">
+      <div className="flex justify-between pt-4 border-t border-[#141414]/[0.1]">
         <button
           onClick={() => updatePath('workflow.currentStep', 3, 'Returned to Stage 3')}
-          className="px-4 py-2 rounded-lg bg-[#0E1014] hover:bg-[#15181E] border border-white/[0.1] text-[#A1A1AA] hover:text-[#FAFAFA] font-medium text-xs transition-colors"
+          className="btn-paper px-4 py-2 rounded-lg font-medium text-xs"
         >
           Back to Stage 03
         </button>
 
         <button
           onClick={() => updatePath('workflow.currentStep', 5, 'Advanced to Stage 5: Review & Deploy')}
-          className="btn-keycap flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-xs"
+          className="btn-cobalt flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-xs"
         >
           Proceed to Stage 05: Deploy
           <ArrowRight className="w-3.5 h-3.5" />

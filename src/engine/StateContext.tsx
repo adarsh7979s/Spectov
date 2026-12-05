@@ -184,9 +184,9 @@ export const StateProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const el = document.getElementById(`widget-${active.selection.selectedWidgetIds[0]}`);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el.classList.add('ring-2', 'ring-[#E8913C]');
+        el.classList.add('ring-2', 'ring-[#1351AA]');
         setTimeout(() => {
-          el.classList.remove('ring-2', 'ring-[#E8913C]');
+          el.classList.remove('ring-2', 'ring-[#1351AA]');
         }, 2500);
       }
     }

@@ -36,11 +36,11 @@ export const StateInspectorDrawer: React.FC<StateInspectorDrawerProps> = ({ isOp
   };
 
   return (
-    <div className="fixed inset-y-0 right-0 z-50 w-full max-w-xl bg-[#07080A] border-l border-white/[0.12] p-6 shadow-2xl flex flex-col animate-spring-up">
-      <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] flex-shrink-0">
+    <div className="fixed inset-y-0 right-0 z-50 w-full max-w-xl bg-[#F7F7F5] border-l border-[#141414]/[0.16] p-6 shadow-2xl flex flex-col animate-spring-up">
+      <div className="flex items-center justify-between pb-4 border-b border-[#141414]/[0.1] flex-shrink-0">
         <div className="flex items-center gap-2.5">
-          <Terminal className="w-4 h-4 text-[#E8913C]" />
-          <h2 className="text-xs font-bold text-[#FAFAFA] uppercase tracking-[0.14em] font-mono">
+          <Terminal className="w-4 h-4 text-[#1351AA]" />
+          <h2 className="text-xs font-bold text-[#141414] uppercase tracking-[0.12em] font-mono">
             Operational State Telemetry
           </h2>
         </div>
@@ -48,52 +48,50 @@ export const StateInspectorDrawer: React.FC<StateInspectorDrawerProps> = ({ isOp
         <div className="flex items-center gap-1.5">
           <button
             onClick={copyJson}
-            className="p-1.5 rounded-lg bg-[#0E1014] border border-white/[0.09] hover:border-white/[0.22] text-[#A1A1AA] hover:text-[#FAFAFA]"
+            className="btn-paper p-1.5 rounded-lg"
             title="Copy JSON"
           >
-            {copied ? <Check className="w-4 h-4 text-[#22C55E]" /> : <Copy className="w-4 h-4" />}
+            {copied ? <Check className="w-4 h-4 text-[#15803D]" /> : <Copy className="w-4 h-4" />}
           </button>
           <button
             onClick={downloadJson}
             disabled={!canExport}
-            className="p-1.5 rounded-lg bg-[#0E1014] border border-white/[0.09] hover:border-white/[0.22] text-[#A1A1AA] hover:text-[#FAFAFA] disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-paper p-1.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
             title={canExport ? 'Download JSON Snapshot' : 'Export disabled for Viewer role'}
           >
             <Download className="w-4 h-4" />
           </button>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-[#0E1014] border border-white/[0.09] hover:border-white/[0.22] text-[#A1A1AA] hover:text-[#FAFAFA]"
+            className="btn-paper p-1.5 rounded-lg"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Telemetry Readouts */}
-      <div className="grid grid-cols-3 gap-px bg-white/[0.08] border border-white/[0.08] rounded-xl overflow-hidden my-4 flex-shrink-0">
-        <div className="p-3 bg-[#0E1014] text-center">
-          <div className="text-[10px] text-[#8E929B] font-mono uppercase tracking-[0.12em]">Lamport</div>
-          <div className="text-base font-bold text-[#FAFAFA] mt-0.5">
+      <div className="grid grid-cols-3 gap-px bg-[#141414]/[0.1] border border-[#141414]/[0.1] rounded-xl overflow-hidden my-4 flex-shrink-0">
+        <div className="p-3 bg-white text-center">
+          <div className="text-[10px] text-[#73736D] font-mono uppercase tracking-[0.1em]">Lamport</div>
+          <div className="text-base font-bold text-[#141414] mt-0.5">
             <SlidingCounter value={state.meta.lamportClock} prefix="#" />
           </div>
         </div>
-        <div className="p-3 bg-[#0E1014] text-center">
-          <div className="text-[10px] text-[#8E929B] font-mono uppercase tracking-[0.12em]">Version</div>
-          <div className="text-base font-bold text-[#22C55E] mt-0.5">
+        <div className="p-3 bg-white text-center">
+          <div className="text-[10px] text-[#73736D] font-mono uppercase tracking-[0.1em]">Version</div>
+          <div className="text-base font-bold text-[#15803D] mt-0.5">
             <SlidingCounter value={state.meta.version} prefix="v" />
           </div>
         </div>
-        <div className="p-3 bg-[#0E1014] text-center">
-          <div className="text-[10px] text-[#8E929B] font-mono uppercase tracking-[0.12em]">Uncommitted</div>
-          <div className="text-base font-bold text-[#E8913C] mt-0.5">
+        <div className="p-3 bg-white text-center">
+          <div className="text-[10px] text-[#73736D] font-mono uppercase tracking-[0.1em]">Uncommitted</div>
+          <div className="text-base font-bold text-[#B45309] mt-0.5">
             <SlidingCounter value={state.unsavedWork.uncommittedEditsCount} />
           </div>
         </div>
       </div>
 
-      {/* Raw JSON */}
-      <div className="flex-1 overflow-auto p-4 rounded-xl bg-[#0E1014] border border-white/[0.08] font-mono text-xs text-[#D4D4D8]">
+      <div className="flex-1 overflow-auto p-4 rounded-xl bg-white border border-[#141414]/[0.1] font-mono text-xs text-[#141414]">
         <pre>{JSON.stringify(state, null, 2)}</pre>
       </div>
     </div>

@@ -1,20 +1,20 @@
 // ========================================================
-// Stage 3: Visual Canvas Studio & Dashboard Designer
+// Stage 3: Calm Airy Canvas Studio (Concept 1 — Light Stone)
 // ========================================================
-import React, { useRef, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useOperationalState } from '../../engine/StateContext';
-import { SectionIndex, SlidingCounter } from '../MotionPrimitives';
+import { SlidingCounter } from '../MotionPrimitives';
 import {
   Plus,
   Trash2,
   TrendingUp,
-  BarChart2,
-  ArrowRight,
   ZoomIn,
   ZoomOut,
   Sliders,
-  Info,
-  Link2
+  Link2,
+  Search,
+  X,
+  ArrowRight
 } from 'lucide-react';
 import type { CanvasWidget } from '../../types/index.ts';
 
@@ -29,44 +29,35 @@ export const Stage3CanvasStudio: React.FC = () => {
           String(w.value).toLowerCase().includes(searchQuery)
       )
     : state.unsavedWork.widgets;
+
   const selectedWidgetId = state.selection.selectedWidgetIds[0] || null;
   const selectedWidget = state.unsavedWork.widgets.find(w => w.id === selectedWidgetId) || null;
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [showInspector, setShowInspector] = useState(false);
 
+  // Sync window scroll position cleanly (debounced) without nested clipping containers
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
     if (state.ui.scrollPosition.scrollTop > 0) {
-      el.scrollTop = state.ui.scrollPosition.scrollTop;
+      window.scrollTo({ top: state.ui.scrollPosition.scrollTop, behavior: 'auto' });
     }
 
     let timer: ReturnType<typeof setTimeout> | null = null;
     const handleScroll = () => {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
-        updatePath('ui.scrollPosition.scrollTop', el.scrollTop, 'Scrolled viewport');
+        updatePath('ui.scrollPosition.scrollTop', window.scrollY, 'Scrolled viewport');
       }, 400);
     };
 
-    el.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
-      el.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('scroll', handleScroll);
       if (timer) clearTimeout(timer);
     };
   }, [updatePath]);
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    if (Math.abs(el.scrollTop - state.ui.scrollPosition.scrollTop) > 24) {
-      el.scrollTo({ top: state.ui.scrollPosition.scrollTop, behavior: 'smooth' });
-    }
-  }, [state.ui.scrollPosition.scrollTop]);
-
   const zoom = state.ui.canvasPanZoom.zoom || 1;
   const setZoom = (nextZoom: number) => {
-    const clamped = Math.min(1.25, Math.max(0.8, Math.round(nextZoom * 100) / 100));
+    const clamped = Math.min(1.2, Math.max(0.85, Math.round(nextZoom * 100) / 100));
     updatePath('ui.canvasPanZoom.zoom', clamped, `Adjusted canvas zoom to ${Math.round(clamped * 100)}%`);
   };
 
@@ -87,7 +78,7 @@ export const Stage3CanvasStudio: React.FC = () => {
       y: 0,
       w: type === 'kpi' ? 3 : 6,
       h: type === 'kpi' ? 2 : 3,
-      color: '#E8913C',
+      color: '#1351AA',
       isDraft: true
     };
 
@@ -126,48 +117,38 @@ export const Stage3CanvasStudio: React.FC = () => {
   };
 
   return (
-    <div
-      id="main-stage-viewport"
-      ref={containerRef}
-      className="space-y-6 max-w-7xl mx-auto p-4 sm:p-6 overflow-y-auto max-h-[calc(100vh-170px)] animate-spring-up"
-    >
-      <SectionIndex
-        index="03"
-        label="Visual Canvas Studio"
-        rightSlot={
-          <span className="font-mono text-[10px] text-[#E8913C]">
-            {widgets.filter(w => w.isDraft).length} DRAFT COMPONENTS
-          </span>
-        }
-      />
-
-      {/* Dashboard Title & Toolbar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl hairline-panel">
-        <div className="flex-1 space-y-1.5">
+    <div id="main-stage-viewport" className="max-w-5xl mx-auto p-6 sm:p-10 space-y-6 animate-spring-up">
+      {/* Full-Width Editable Title + Clean Action Strip */}
+      <div className="space-y-3 pb-4 border-b border-[#141414]/[0.1]">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#8E929B]">
-              Dashboard Spec
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#73736D]">
+              Stage 03 · Visual Canvas
             </span>
             {state.unsavedWork.dirtyFields['dashboardTitle'] && (
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#E8913C]/15 text-[#E8913C] border border-[#E8913C]/30">
-                UNSAVED DRAFT
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#D97706]/10 text-[#B45309] border border-[#D97706]/25">
+                Unsaved Draft
               </span>
             )}
           </div>
-          <input
-            type="text"
-            value={state.unsavedWork.dashboardTitle}
-            onChange={(e) => {
-              updateState(prev => {
-                prev.unsavedWork.dashboardTitle = e.target.value;
-                prev.unsavedWork.dirtyFields['dashboardTitle'] = true;
-                prev.unsavedWork.uncommittedEditsCount = (prev.unsavedWork.uncommittedEditsCount || 0) + 1;
-                return prev;
-              }, 'Updated dashboard title', 'unsavedWork.dashboardTitle');
-            }}
-            placeholder="Dashboard Title..."
-            className="w-full font-display text-lg sm:text-2xl font-bold tracking-[-0.03em] bg-transparent text-[#FAFAFA] border-b border-transparent hover:border-white/[0.14] focus:border-[#E8913C] focus:outline-none transition-colors"
-          />
+        </div>
+
+        <input
+          type="text"
+          value={state.unsavedWork.dashboardTitle}
+          onChange={(e) => {
+            updateState(prev => {
+              prev.unsavedWork.dashboardTitle = e.target.value;
+              prev.unsavedWork.dirtyFields['dashboardTitle'] = true;
+              prev.unsavedWork.uncommittedEditsCount = (prev.unsavedWork.uncommittedEditsCount || 0) + 1;
+              return prev;
+            }, 'Updated dashboard title', 'unsavedWork.dashboardTitle');
+          }}
+          placeholder="Dashboard Title..."
+          className="w-full font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] bg-transparent text-[#141414] focus:outline-none border-b border-transparent focus:border-[#1351AA]"
+        />
+
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <input
             type="text"
             value={state.unsavedWork.dashboardDescription}
@@ -178,245 +159,300 @@ export const Stage3CanvasStudio: React.FC = () => {
                 return prev;
               }, 'Updated dashboard description', 'unsavedWork.dashboardDescription');
             }}
-            placeholder="Add operational notes or description..."
-            className="w-full text-xs text-[#8E929B] bg-transparent border-b border-transparent hover:border-white/[0.14] focus:border-[#E8913C] focus:outline-none transition-colors"
+            placeholder="Add operational notes..."
+            className="flex-1 text-xs text-[#6B6B66] bg-transparent focus:outline-none"
           />
-        </div>
 
-        {/* Toolbar */}
-        <div className="flex flex-wrap items-center gap-1.5">
+          {/* Minimal Action Bar */}
+          <div className="flex flex-wrap items-center gap-1.5 flex-shrink-0">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-[#73736D] absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={state.navigation.searchQuery}
+              onChange={(e) => updatePath('navigation.searchQuery', e.target.value, 'Updated navigation search filter')}
+              placeholder="Filter..."
+              className="pl-7 pr-6 py-1.5 rounded-lg bg-[#F7F7F5] border border-[#141414]/[0.12] text-xs text-[#141414] placeholder:text-[#8E8E87] focus:outline-none focus:border-[#1351AA] w-28 sm:w-32"
+            />
+            {state.navigation.searchQuery && (
+              <button
+                onClick={() => updatePath('navigation.searchQuery', '', 'Cleared filter')}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#73736D] hover:text-[#141414]"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+
           <button
             onClick={() => handleAddWidget('kpi')}
-            className="px-2.5 py-1.5 rounded-lg bg-[#07080A] hover:bg-[#15181E] border border-white/[0.1] text-xs font-medium text-[#E4E4E7] flex items-center gap-1.5 transition-colors"
+            className="btn-paper px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1"
           >
-            <Plus className="w-3.5 h-3.5 text-[#E8913C]" />
+            <Plus className="w-3.5 h-3.5 text-[#1351AA]" />
             KPI
           </button>
           <button
             onClick={() => handleAddWidget('line_chart')}
-            className="px-2.5 py-1.5 rounded-lg bg-[#07080A] hover:bg-[#15181E] border border-white/[0.1] text-xs font-medium text-[#E4E4E7] flex items-center gap-1.5 transition-colors"
+            className="btn-paper px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1"
           >
-            <TrendingUp className="w-3.5 h-3.5 text-[#22C55E]" />
-            Line
+            <Plus className="w-3.5 h-3.5 text-[#1351AA]" />
+            Chart
           </button>
-          <button
-            onClick={() => handleAddWidget('bar_chart')}
-            className="px-2.5 py-1.5 rounded-lg bg-[#07080A] hover:bg-[#15181E] border border-white/[0.1] text-xs font-medium text-[#E4E4E7] flex items-center gap-1.5 transition-colors"
-          >
-            <BarChart2 className="w-3.5 h-3.5 text-[#38BDF8]" />
-            Bar
-          </button>
-          <div className="flex items-center gap-1 pl-2 ml-1 border-l border-white/[0.09]">
-            <button
-              onClick={() => setZoom(zoom - 0.1)}
-              title="Zoom Out"
-              className="p-1.5 rounded-md bg-[#07080A] hover:bg-[#15181E] border border-white/[0.09] text-[#A1A1AA]"
-            >
+
+          <div className="hidden sm:flex items-center gap-0.5 border border-[#141414]/[0.12] bg-[#F7F7F5] rounded-lg px-1 py-0.5">
+            <button onClick={() => setZoom(zoom - 0.05)} className="p-1 text-[#73736D] hover:text-[#141414]" title="Zoom Out">
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
-            <span className="text-[11px] font-mono text-[#8E929B] w-10 text-center tabular-nums">
+            <span className="font-mono text-[10px] text-[#6B6B66] w-9 text-center tabular-nums">
               {Math.round(zoom * 100)}%
             </span>
-            <button
-              onClick={() => setZoom(zoom + 0.1)}
-              title="Zoom In"
-              className="p-1.5 rounded-md bg-[#07080A] hover:bg-[#15181E] border border-white/[0.09] text-[#A1A1AA]"
-            >
+            <button onClick={() => setZoom(zoom + 0.05)} className="p-1 text-[#73736D] hover:text-[#141414]" title="Zoom In">
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
           </div>
+
+          <button
+            onClick={() => setShowInspector(!showInspector)}
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors ${
+              showInspector
+                ? 'bg-[#1351AA] text-white border-[#0F428D]'
+                : 'btn-paper'
+            }`}
+          >
+            <Sliders className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Inspector</span>
+          </button>
+        </div>
         </div>
       </div>
 
-      {/* Main Workspace: Dot-Canvas Surface + Inspector */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8">
-          <div className="relative p-4 rounded-xl border border-white/[0.09] bg-[#07080A] dot-canvas overflow-hidden">
-            {/* Architectural registration crosshairs */}
-            <span aria-hidden="true" className="absolute top-2 left-2 font-mono text-[10px] text-white/20">+</span>
-            <span aria-hidden="true" className="absolute top-2 right-2 font-mono text-[10px] text-white/20">+</span>
-            <span aria-hidden="true" className="absolute bottom-2 left-2 font-mono text-[10px] text-white/20">+</span>
-            <span aria-hidden="true" className="absolute bottom-2 right-2 font-mono text-[10px] text-white/20">+</span>
+      {/* Main Layout: Spacious Stone Cards + Collapsible Inspector */}
+      <div className={`grid grid-cols-1 gap-6 ${showInspector ? 'lg:grid-cols-12' : ''}`}>
+        <div className={showInspector ? 'lg:col-span-8' : ''}>
+          <div
+            className="grid grid-cols-1 sm:grid-cols-2 gap-5 origin-top-left transition-transform duration-200 ease-spring"
+            style={{ transform: `scale(${zoom})` }}
+          >
+            {widgets.map(widget => {
+              const isSelected = widget.id === selectedWidgetId;
+              const isWide = widget.type === 'line_chart';
 
-            <div
-              className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 origin-top-left transition-transform duration-200 ease-spring"
-              style={{ transform: `scale(${zoom})` }}
-            >
-              {widgets.map(widget => {
-                const isSelected = widget.id === selectedWidgetId;
+              return (
+                <div
+                  id={`widget-${widget.id}`}
+                  key={widget.id}
+                  onClick={() => {
+                    handleSelectWidget(widget.id);
+                  }}
+                  onDoubleClick={() => setShowInspector(true)}
+                  className={`group relative p-6 rounded-xl paper-card transition-all duration-150 cursor-pointer select-none ${
+                    isWide ? 'sm:col-span-2' : ''
+                  } ${
+                    isSelected
+                      ? 'border-[#1351AA] ring-1 ring-[#1351AA]/30 bg-white'
+                      : 'hover:border-[#141414]/25'
+                  }`}
+                >
+                  {widget.isDraft && (
+                    <span className="absolute top-4 right-4 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-[#D97706]/10 text-[#B45309] border border-[#D97706]/25">
+                      Draft
+                    </span>
+                  )}
 
-                return (
-                  <div
-                    id={`widget-${widget.id}`}
-                    key={widget.id}
-                    onClick={() => handleSelectWidget(widget.id)}
-                    className={`group relative p-4 rounded-xl transition-all duration-200 cursor-pointer select-none ${
-                      isSelected
-                        ? 'bg-[#15181E] border border-[#FAFAFA]/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]'
-                        : 'bg-[#0E1014]/95 hover:bg-[#13161C] border border-white/[0.09] hover:border-white/[0.2]'
-                    } ${widget.isDraft ? 'border-l-2 border-l-[#E8913C]' : ''}`}
-                  >
-                    {widget.isDraft && (
-                      <div className="absolute top-3 right-3 px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold bg-[#E8913C]/15 text-[#E8913C] border border-[#E8913C]/30">
-                        DRAFT
-                      </div>
-                    )}
-
-                    <div className="mb-3 pr-12">
-                      <span className="text-[10px] uppercase font-semibold text-[#8E929B] font-mono flex items-center gap-1.5 tracking-[0.08em]">
-                        {widget.metric}
-                        {widget.formulaId && (
-                          <span className="inline-flex items-center gap-0.5 text-[#E8913C] lowercase" title="Live linked to Stage 2 formula">
-                            <Link2 className="w-3 h-3" />
-                            live
-                          </span>
-                        )}
-                      </span>
-                      <h4 className="text-sm font-semibold text-[#FAFAFA] leading-tight mt-0.5">
-                        {widget.title}
-                      </h4>
-                    </div>
-
-                    <div className="my-2">
-                      <div className="text-2xl font-bold text-[#FAFAFA]">
-                        <SlidingCounter value={widget.value} />
-                      </div>
-                      {widget.change && (
-                        <div className="text-[11px] font-mono text-[#22C55E] mt-1 flex items-center gap-1">
-                          <TrendingUp className="w-3 h-3" />
-                          {widget.change}
-                        </div>
+                  <div className="pr-14">
+                    <div className="flex items-center gap-2 text-xs text-[#6B6B66] font-medium">
+                      <span>{widget.title}</span>
+                      {widget.formulaId && (
+                        <span
+                          className="inline-flex items-center gap-0.5 text-[10px] font-mono text-[#1351AA]"
+                          title="Live bound to Stage 02 formula"
+                        >
+                          <Link2 className="w-3 h-3" />
+                          live
+                        </span>
                       )}
                     </div>
+                  </div>
 
-                    {/* Corbel / Blueprint Diagonal-Hatched Sparkbars */}
-                    {widget.type === 'line_chart' && (
-                      <div className="h-14 mt-3 flex items-end gap-1.5 pt-2.5 border-t border-white/[0.07]">
-                        {[35, 48, 42, 60, 55, 75, 82, 94].map((v, i) => (
-                          <div
-                            key={i}
-                            style={{ height: `${v}%` }}
-                            className="flex-1 bar-hatched-amber rounded-t-[2px]"
-                          />
-                        ))}
-                      </div>
+                  <div className="mt-3 flex items-baseline justify-between gap-3 flex-wrap">
+                    <div className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#141414]">
+                      <SlidingCounter value={widget.value} />
+                    </div>
+                    {widget.change && (
+                      <span className="text-xs font-mono text-[#15803D] flex items-center gap-1 whitespace-nowrap">
+                        <TrendingUp className="w-3.5 h-3.5" />
+                        {widget.change}
+                      </span>
                     )}
+                  </div>
 
-                    {widget.type === 'bar_chart' && (
-                      <div className="h-14 mt-3 flex items-end gap-2 pt-2.5 border-t border-white/[0.07]">
-                        {[65, 40, 85, 30, 95].map((v, i) => (
-                          <div
-                            key={i}
-                            style={{ height: `${v}%` }}
-                            className="flex-1 bar-hatched-mono rounded-t-[2px]"
-                          />
-                        ))}
+                  {/* Crisp Electric Cobalt SVG Trajectory Chart */}
+                  {widget.type === 'line_chart' && (
+                    <div className="mt-5 pt-4 border-t border-[#141414]/[0.08]">
+                      <svg viewBox="0 0 640 130" className="w-full h-32 overflow-visible" aria-hidden="true">
+                        <line x1="0" y1="20" x2="640" y2="20" stroke="#E3E3DE" strokeWidth="1" />
+                        <line x1="0" y1="65" x2="640" y2="65" stroke="#E3E3DE" strokeWidth="1" />
+                        <line x1="0" y1="110" x2="640" y2="110" stroke="#E3E3DE" strokeWidth="1" />
+                        <text x="0" y="16" fill="#8E8E87" fontSize="10" fontFamily="JetBrains Mono">10k</text>
+                        <text x="0" y="61" fill="#8E8E87" fontSize="10" fontFamily="JetBrains Mono">5k</text>
+                        <text x="0" y="106" fill="#8E8E87" fontSize="10" fontFamily="JetBrains Mono">0</text>
+                        <polyline
+                          fill="none"
+                          stroke="#1351AA"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          points="36,108 160,84 310,64 460,40 620,16"
+                        />
+                        <circle cx="620" cy="16" r="4" fill="#1351AA" />
+                      </svg>
+                    </div>
+                  )}
+
+                  {widget.type === 'bar_chart' && (
+                    <div className="h-14 mt-4 flex items-end gap-2 pt-3 border-t border-[#141414]/[0.08]">
+                      {[65, 40, 85, 30, 95].map((v, i) => (
+                        <div
+                          key={i}
+                          style={{ height: `${v}%` }}
+                          className="flex-1 bar-hatched-cobalt rounded-t-[2px]"
+                        />
+                      ))}
+                    </div>
+                  )}
+
+                  {widget.type === 'donut' && (
+                    <div className="mt-4 pt-3 border-t border-[#141414]/[0.08] space-y-2">
+                      <div className="w-full h-3 rounded-full bg-[#ECECE8] overflow-hidden flex">
+                        <div className="h-full bg-[#1351AA]" style={{ width: '68%' }} />
+                        <div className="h-full bg-[#141414]/25" style={{ width: '32%' }} />
                       </div>
-                    )}
+                      <div className="flex justify-between font-mono text-[10px] text-[#6B6B66]">
+                        <span>Enterprise 68%</span>
+                        <span>Pro 32%</span>
+                      </div>
+                    </div>
+                  )}
 
+                  {/* Quick Hover Actions */}
+                  <div className="absolute bottom-3.5 right-3.5 opacity-0 group-hover:opacity-100 flex items-center gap-1 transition-opacity">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectWidget(widget.id);
+                        setShowInspector(true);
+                      }}
+                      className="px-2 py-1 rounded bg-white border border-[#141414]/[0.14] text-[10px] font-medium text-[#141414] hover:border-[#1351AA]"
+                    >
+                      Edit
+                    </button>
                     <button
                       onClick={(e) => handleDeleteWidget(widget.id, e)}
-                      className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 p-1.5 rounded-md bg-[#07080A] border border-white/[0.1] hover:border-[#F43F5E]/60 text-[#8E929B] hover:text-[#FDA4AF] transition-all"
+                      className="p-1.5 rounded bg-white border border-[#141414]/[0.14] text-[#73736D] hover:text-[#B91C1C] hover:border-[#DC2626]/40"
                       title="Delete widget"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* Selected Component Inspector */}
-        <div className="lg:col-span-4 space-y-4">
-          <div className="p-5 rounded-xl hairline-panel sticky top-20">
-            <div className="flex items-center justify-between pb-3 border-b border-white/[0.08] mb-4">
-              <div className="flex items-center gap-2">
-                <Sliders className="w-3.5 h-3.5 text-[#E8913C]" />
-                <h3 className="text-[11px] font-mono font-semibold uppercase tracking-[0.12em] text-[#FAFAFA]">
-                  Inspector
-                </h3>
+        {/* Collapsible Component Inspector */}
+        {showInspector && (
+          <div className="lg:col-span-4 animate-spring-up">
+            <div className="p-5 rounded-xl paper-card sticky top-20">
+              <div className="flex items-center justify-between pb-3 border-b border-[#141414]/[0.1] mb-4">
+                <div className="flex items-center gap-2">
+                  <Sliders className="w-3.5 h-3.5 text-[#1351AA]" />
+                  <h3 className="text-xs font-mono font-semibold uppercase tracking-[0.1em] text-[#141414]">
+                    Inspector
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setShowInspector(false)}
+                  className="p-1 rounded text-[#73736D] hover:text-[#141414]"
+                  title="Close Inspector"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
               </div>
-              {selectedWidget && (
-                <span className="text-[10px] font-mono text-[#E8913C] px-2 py-0.5 rounded bg-[#07080A] border border-white/[0.09]">
-                  {selectedWidget.id}
-                </span>
+
+              {selectedWidget ? (
+                <div className="space-y-3.5">
+                  <div>
+                    <label className="text-[10px] font-mono uppercase tracking-[0.1em] text-[#73736D] block mb-1">
+                      Widget Title
+                    </label>
+                    <input
+                      type="text"
+                      value={selectedWidget.title}
+                      onChange={(e) => handleUpdateWidgetProp('title', e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-[#141414]/[0.12] text-xs text-[#141414] focus:outline-none focus:border-[#1351AA]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-mono uppercase tracking-[0.1em] text-[#73736D] block mb-1">
+                      Metric Value
+                    </label>
+                    <input
+                      type="text"
+                      value={selectedWidget.value}
+                      onChange={(e) => handleUpdateWidgetProp('value', e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-[#141414]/[0.12] text-xs font-mono text-[#15803D] font-semibold focus:outline-none focus:border-[#1351AA]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-mono uppercase tracking-[0.1em] text-[#73736D] block mb-1">
+                      Metric Label
+                    </label>
+                    <input
+                      type="text"
+                      value={selectedWidget.metric}
+                      onChange={(e) => handleUpdateWidgetProp('metric', e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-[#141414]/[0.12] text-xs text-[#141414] focus:outline-none focus:border-[#1351AA]"
+                    />
+                  </div>
+
+                  <div className="pt-3 border-t border-[#141414]/[0.1] flex items-center justify-between text-xs text-[#6B6B66]">
+                    <span className="font-mono text-[11px]">Draft Flag</span>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={selectedWidget.isDraft || false}
+                        onChange={(e) => handleUpdateWidgetProp('isDraft', e.target.checked)}
+                        className="rounded border-[#141414]/25 accent-[#1351AA]"
+                      />
+                      <span className="text-xs text-[#141414]">Mark as Draft</span>
+                    </label>
+                  </div>
+                </div>
+              ) : (
+                <p className="py-6 text-center text-xs text-[#73736D]">
+                  Click any card on the canvas to edit its properties.
+                </p>
               )}
             </div>
-
-            {selectedWidget ? (
-              <div className="space-y-3.5">
-                <div>
-                  <label className="text-[10px] font-mono uppercase tracking-[0.1em] text-[#8E929B] block mb-1.5">
-                    Widget Title
-                  </label>
-                  <input
-                    type="text"
-                    value={selectedWidget.title}
-                    onChange={(e) => handleUpdateWidgetProp('title', e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-[#07080A] border border-white/[0.09] text-xs text-[#FAFAFA] focus:outline-none focus:border-[#E8913C]/60"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-mono uppercase tracking-[0.1em] text-[#8E929B] block mb-1.5">
-                    Metric Value
-                  </label>
-                  <input
-                    type="text"
-                    value={selectedWidget.value}
-                    onChange={(e) => handleUpdateWidgetProp('value', e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-[#07080A] border border-white/[0.09] text-xs font-mono text-[#22C55E] focus:outline-none focus:border-[#E8913C]/60"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-mono uppercase tracking-[0.1em] text-[#8E929B] block mb-1.5">
-                    Metric Label
-                  </label>
-                  <input
-                    type="text"
-                    value={selectedWidget.metric}
-                    onChange={(e) => handleUpdateWidgetProp('metric', e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-[#07080A] border border-white/[0.09] text-xs text-[#FAFAFA] focus:outline-none focus:border-[#E8913C]/60"
-                  />
-                </div>
-
-                <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs text-[#8E929B]">
-                  <span className="font-mono text-[11px]">Draft Flag</span>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={selectedWidget.isDraft || false}
-                      onChange={(e) => handleUpdateWidgetProp('isDraft', e.target.checked)}
-                      className="rounded bg-[#07080A] border-white/20 accent-[#E8913C] focus:ring-0"
-                    />
-                    <span className="text-xs text-[#E4E4E7]">Mark as Draft</span>
-                  </label>
-                </div>
-              </div>
-            ) : (
-              <div className="py-8 text-center text-[#6E737D] text-xs">
-                <Info className="w-7 h-7 mx-auto mb-2 opacity-60" />
-                Select any component on the canvas to inspect parameters.
-              </div>
-            )}
           </div>
-        </div>
+        )}
       </div>
 
-      <div className="flex justify-between pt-4 border-t border-white/[0.08]">
+      {/* Simple Footer Nav */}
+      <div className="flex justify-between pt-4 border-t border-[#141414]/[0.1]">
         <button
           onClick={() => updatePath('workflow.currentStep', 2, 'Returned to Stage 2')}
-          className="px-4 py-2 rounded-lg bg-[#0E1014] hover:bg-[#15181E] border border-white/[0.1] text-[#A1A1AA] hover:text-[#FAFAFA] font-medium text-xs transition-colors"
+          className="btn-paper px-4 py-2 rounded-lg font-medium text-xs"
         >
           Back to Stage 02
         </button>
 
         <button
           onClick={() => updatePath('workflow.currentStep', 4, 'Advanced to Stage 4: Automations')}
-          className="btn-keycap flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-xs"
+          className="btn-cobalt flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-xs"
         >
           Proceed to Stage 04: Automations
           <ArrowRight className="w-3.5 h-3.5" />
