@@ -1,10 +1,10 @@
 // ========================================================
-// StateSync Web - Main Application Root (Concept 1 Layout)
+// StateSync Web - Main Application Root (Concept 3 Split)
 // ========================================================
 import React, { useEffect, useState } from 'react';
 import { StateProvider, useOperationalState } from './engine/StateContext';
-import { LeftRail } from './components/LeftRail';
 import { Header } from './components/Header';
+import { LiveContinuityPanel } from './components/LiveContinuityPanel';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { ResumeHandoffBanner } from './components/ResumeHandoffBanner';
 import { ConflictModal } from './components/ConflictModal';
@@ -29,7 +29,6 @@ const MainLayout: React.FC = () => {
   const [isInspectorOpen, setIsInspectorOpen] = useState(false);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
 
-  // Global Cmd+K / Ctrl+K shortcut to open Command & Chaos palette
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -48,36 +47,36 @@ const MainLayout: React.FC = () => {
 
     if (state.navigation.activeView === 'audit_log') {
       return (
-        <div className="max-w-5xl mx-auto p-6 sm:p-8 space-y-5 animate-spring-up">
+        <div className="max-w-4xl mx-auto p-6 space-y-5 animate-spring-up">
           <SectionIndex
             index="AUDIT"
             label="Causal Operational Event Log"
             rightSlot={
               <button
                 onClick={() => updatePath('navigation.activeView', 'dashboard_designer', 'Returned to Studio Designer')}
-                className="btn-cobalt px-3 py-1.5 rounded-lg text-xs font-semibold"
+                className="btn-champagne px-3 py-1.5 rounded-lg text-xs font-semibold"
               >
                 Back to Studio
               </button>
             }
           />
-          <p className="text-xs font-mono text-[#73736D]">
+          <p className="text-xs font-mono text-[#8A857E]">
             navigation.activeView = audit_log · {checkpoints.length} persisted checkpoints
           </p>
-          <div className="rounded-xl paper-card divide-y divide-[#141414]/[0.08] overflow-hidden">
+          <div className="rounded-xl noir-card divide-y divide-[#C8A97E]/15 overflow-hidden">
             {checkpoints.slice(0, 15).map(cp => (
               <div
                 key={cp.id}
-                className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-white transition-colors"
+                className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-[#171614] transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#ECECE8] text-[#1351AA] border border-[#141414]/[0.1] font-semibold">
+                  <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#0A0A0A] text-[#D4B483] border border-[#C8A97E]/25 font-semibold">
                     0{cp.step}
                   </span>
-                  <span className="font-semibold text-[#141414]">{cp.label}</span>
-                  <span className="text-[#73736D] font-mono text-[11px]">{cp.description}</span>
+                  <span className="font-medium text-[#F3EFEA]">{cp.label}</span>
+                  <span className="text-[#8A857E] font-mono text-[11px]">{cp.description}</span>
                 </div>
-                <div className="font-mono text-[11px] text-[#73736D] whitespace-nowrap">
+                <div className="font-mono text-[11px] text-[#8A857E] whitespace-nowrap">
                   {cp.deviceName} · {new Date(cp.timestamp).toLocaleTimeString()}
                 </div>
               </div>
@@ -104,26 +103,24 @@ const MainLayout: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#ECECE8] text-[#141414] flex flex-col sm:flex-row selection:bg-[#1351AA] selection:text-white">
-      <div className="fixed inset-0 paper-grain z-0" aria-hidden="true" />
-
-      {/* Slim 56px Left Rail (Stages 01-05 + Tools) */}
-      <LeftRail
+    <div className="min-h-screen bg-[#0A0A0A] text-[#F3EFEA] flex flex-col selection:bg-[#D4B483] selection:text-[#0A0A0A]">
+      <Header
         onOpenQR={() => setIsQROpen(true)}
-        onOpenHistory={() => setIsHistoryOpen(true)}
-        onOpenInspector={() => setIsInspectorOpen(true)}
         onOpenCommand={() => setIsCommandOpen(true)}
       />
 
-      {/* Right Main Column: Single Header + Calm Workspace */}
-      <div className="relative z-10 flex-1 flex flex-col min-w-0 min-h-screen">
-        <Header onOpenCommand={() => setIsCommandOpen(true)} />
+      {isDualSimulator && <DualDeviceSimulator />}
 
-        {isDualSimulator && <DualDeviceSimulator />}
-
-        <main className="flex-1 overflow-x-hidden">
+      {/* 65 / 35 Neural Noir Split Focus Workbench */}
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0">
+        <main className="flex-1 min-w-0 overflow-x-hidden">
           {renderActiveStage()}
         </main>
+
+        <LiveContinuityPanel
+          onOpenHistory={() => setIsHistoryOpen(true)}
+          onOpenInspector={() => setIsInspectorOpen(true)}
+        />
       </div>
 
       <CommandPaletteModal

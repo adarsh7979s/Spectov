@@ -1,5 +1,5 @@
 // ========================================================
-// Dual-Device Live Side-by-Side Simulator (Light Stone)
+// Dual-Device Live Side-by-Side Simulator (Neural Noir)
 // ========================================================
 import React, { useState, useEffect, useRef } from 'react';
 import { useOperationalState } from '../engine/StateContext';
@@ -170,7 +170,7 @@ export const DualDeviceSimulator: React.FC = () => {
   };
 
   return (
-    <div className="p-5 sm:p-6 bg-[#E3E3DE] border-b border-[#141414]/[0.12] animate-spring-up">
+    <div className="p-5 sm:p-6 bg-[#0E0D0C] border-b border-[#C8A97E]/20 animate-spring-up">
       <div className="max-w-5xl mx-auto space-y-4">
         <SectionIndex
           index="SIM"
@@ -178,7 +178,7 @@ export const DualDeviceSimulator: React.FC = () => {
           rightSlot={
             <button
               onClick={() => setIsDualSimulator(false)}
-              className="btn-paper flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium"
+              className="btn-noir flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium"
             >
               <Minimize2 className="w-3.5 h-3.5" />
               Close
@@ -187,7 +187,7 @@ export const DualDeviceSimulator: React.FC = () => {
         />
 
         {autoMergeToast && (
-          <div className="p-3 rounded-lg bg-[#16A34A]/10 border border-[#16A34A]/30 text-xs font-mono text-[#15803D] font-semibold flex items-center gap-2">
+          <div className="p-3 rounded-lg bg-[#22C55E]/10 border border-[#22C55E]/25 text-xs font-mono text-[#4ADE80] font-semibold flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
             <span>{autoMergeToast}</span>
           </div>
@@ -195,10 +195,10 @@ export const DualDeviceSimulator: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Device 1: Laptop A */}
-          <div className="rounded-xl paper-card overflow-hidden flex flex-col">
-            <div className="px-4 py-2.5 bg-white border-b border-[#141414]/[0.08] flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#141414]">
-                <Laptop className="w-4 h-4 text-[#73736D]" />
+          <div className="rounded-xl noir-card overflow-hidden flex flex-col">
+            <div className="px-4 py-2.5 bg-[#171614] border-b border-[#C8A97E]/15 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#F3EFEA]">
+                <Laptop className="w-4 h-4 text-[#8A857E]" />
                 <span>Device 1: Laptop A (MacBook Pro)</span>
               </div>
 
@@ -206,8 +206,8 @@ export const DualDeviceSimulator: React.FC = () => {
                 onClick={toggleDevice1Network}
                 className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold flex items-center gap-1.5 border transition-colors ${
                   dev1Network === 'online'
-                    ? 'bg-[#16A34A]/10 text-[#15803D] border-[#16A34A]/30'
-                    : 'bg-[#DC2626]/10 text-[#B91C1C] border-[#DC2626]/30'
+                    ? 'bg-[#22C55E]/10 text-[#4ADE80] border-[#22C55E]/25'
+                    : 'bg-[#EF4444]/10 text-[#F87171] border-[#EF4444]/25'
                 }`}
               >
                 {dev1Network === 'online' ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
@@ -217,36 +217,36 @@ export const DualDeviceSimulator: React.FC = () => {
 
             <div className="p-4 space-y-3.5 flex-1">
               <div>
-                <label className="text-[10px] font-mono text-[#73736D] uppercase tracking-[0.1em] block mb-1.5">
+                <label className="text-[10px] font-mono text-[#8A857E] uppercase tracking-[0.1em] block mb-1.5">
                   Editing Dashboard Title (Laptop)
                 </label>
                 <input
                   type="text"
                   value={state.unsavedWork.dashboardTitle}
                   onChange={(e) => handleDevice1Edit(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#141414]/[0.12] text-xs text-[#141414] focus:outline-none focus:border-[#1351AA]"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0A0A0A] border border-[#C8A97E]/25 text-xs text-[#F3EFEA] focus:outline-none focus:border-[#D4B483]"
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-px bg-[#141414]/[0.1] border border-[#141414]/[0.1] rounded-lg overflow-hidden text-[11px] font-mono">
-                <div className="p-2.5 bg-white">
-                  <div className="text-[#73736D] text-[10px]">STAGE</div>
-                  <div className="text-[#141414] font-semibold mt-0.5">0{state.workflow.currentStep}</div>
+              <div className="grid grid-cols-3 gap-px bg-[#C8A97E]/15 border border-[#C8A97E]/15 rounded-lg overflow-hidden text-[11px] font-mono">
+                <div className="p-2.5 bg-[#0A0A0A]">
+                  <div className="text-[#8A857E] text-[10px]">STAGE</div>
+                  <div className="text-[#F3EFEA] font-semibold mt-0.5">0{state.workflow.currentStep}</div>
                 </div>
-                <div className="p-2.5 bg-white">
-                  <div className="text-[#73736D] text-[10px]">WIDGETS</div>
-                  <div className="text-[#1351AA] font-semibold mt-0.5">{state.unsavedWork.widgets.length}</div>
+                <div className="p-2.5 bg-[#0A0A0A]">
+                  <div className="text-[#8A857E] text-[10px]">WIDGETS</div>
+                  <div className="text-[#D4B483] font-semibold mt-0.5">{state.unsavedWork.widgets.length}</div>
                 </div>
-                <div className="p-2.5 bg-white">
-                  <div className="text-[#73736D] text-[10px]">FORMULA</div>
-                  <div className="text-[#15803D] font-semibold mt-0.5 truncate">
+                <div className="p-2.5 bg-[#0A0A0A]">
+                  <div className="text-[#8A857E] text-[10px]">FORMULA</div>
+                  <div className="text-[#E8D5B7] font-semibold mt-0.5 truncate">
                     {state.temporaryCalculations.formulas[0]?.name || 'MRR'}
                   </div>
                 </div>
               </div>
 
               {dev1Network === 'offline' && (
-                <div className="p-2.5 rounded-lg bg-[#DC2626]/10 border border-[#DC2626]/25 text-[11px] font-mono text-[#B91C1C] flex items-center gap-2">
+                <div className="p-2.5 rounded-lg bg-[#EF4444]/10 border border-[#EF4444]/25 text-[11px] font-mono text-[#F87171] flex items-center gap-2">
                   <WifiOff className="w-3.5 h-3.5 flex-shrink-0" />
                   <span>Laptop A OFFLINE — mutations queued in IndexedDB WAL.</span>
                 </div>
@@ -255,10 +255,10 @@ export const DualDeviceSimulator: React.FC = () => {
           </div>
 
           {/* Device 2: Tablet B */}
-          <div className="rounded-xl paper-card overflow-hidden flex flex-col">
-            <div className="px-4 py-2.5 bg-white border-b border-[#141414]/[0.08] flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#141414]">
-                <Tablet className="w-4 h-4 text-[#1351AA]" />
+          <div className="rounded-xl noir-card overflow-hidden flex flex-col">
+            <div className="px-4 py-2.5 bg-[#171614] border-b border-[#C8A97E]/15 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#F3EFEA]">
+                <Tablet className="w-4 h-4 text-[#D4B483]" />
                 <span>Device 2: Tablet B (iPad Pro)</span>
               </div>
 
@@ -272,8 +272,8 @@ export const DualDeviceSimulator: React.FC = () => {
                 }}
                 className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold flex items-center gap-1.5 border transition-colors ${
                   dev2Network === 'online'
-                    ? 'bg-[#16A34A]/10 text-[#15803D] border-[#16A34A]/30'
-                    : 'bg-[#D97706]/15 text-[#B45309] border-[#D97706]/35'
+                    ? 'bg-[#22C55E]/10 text-[#4ADE80] border-[#22C55E]/25'
+                    : 'bg-[#D4B483]/15 text-[#E8D5B7] border-[#D4B483]/35'
                 }`}
               >
                 {dev2Network === 'online' ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
@@ -282,17 +282,17 @@ export const DualDeviceSimulator: React.FC = () => {
             </div>
 
             <div className="p-4 space-y-3.5 flex-1">
-              <div className="p-3 rounded-lg bg-white border border-[#1351AA]/25">
-                <div className="text-[10px] font-mono uppercase tracking-[0.1em] text-[#1351AA] font-semibold mb-1">
+              <div className="p-3 rounded-lg bg-[#0A0A0A] border border-[#D4B483]/25">
+                <div className="text-[10px] font-mono uppercase tracking-[0.1em] text-[#D4B483] font-semibold mb-1">
                   Reconstructed Tablet Context
                 </div>
-                <p className="text-[11px] text-[#444440]">
-                  “You were editing <span className="font-semibold text-[#141414]">"{state.unsavedWork.dashboardTitle}"</span> at Stage {dev2PendingStep ?? state.workflow.currentStep} with {state.unsavedWork.uncommittedEditsCount + dev2OfflineChanges.length} unsaved changes.”
+                <p className="text-[11px] text-[#B8B2AA]">
+                  “You were editing <span className="font-semibold text-[#F3EFEA]">"{state.unsavedWork.dashboardTitle}"</span> at Stage {dev2PendingStep ?? state.workflow.currentStep} with {state.unsavedWork.uncommittedEditsCount + dev2OfflineChanges.length} unsaved changes.”
                 </p>
               </div>
 
               <div>
-                <label className="text-[10px] font-mono text-[#73736D] uppercase tracking-[0.1em] block mb-1.5">
+                <label className="text-[10px] font-mono text-[#8A857E] uppercase tracking-[0.1em] block mb-1.5">
                   Simulate Concurrent Edit (Tablet)
                 </label>
                 <input
@@ -300,29 +300,29 @@ export const DualDeviceSimulator: React.FC = () => {
                   value={dev2Title}
                   onChange={(e) => handleDevice2Edit(e.target.value)}
                   placeholder="Type divergent title on Tablet..."
-                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#141414]/[0.12] text-xs text-[#141414] focus:outline-none focus:border-[#1351AA]"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0A0A0A] border border-[#C8A97E]/25 text-xs text-[#F3EFEA] focus:outline-none focus:border-[#D4B483]"
                 />
               </div>
 
               <div className="flex items-center gap-2 pt-1">
                 <button
                   onClick={handleDevice2AdvanceStep}
-                  className="btn-cobalt px-3 py-1.5 rounded-lg font-semibold text-xs"
+                  className="btn-champagne px-3 py-1.5 rounded-lg font-semibold text-xs"
                 >
                   Advance Stage
                 </button>
 
                 <button
                   onClick={handleDevice2AddWidget}
-                  className="btn-paper px-3 py-1.5 rounded-lg font-medium text-xs flex items-center gap-1.5"
+                  className="btn-noir px-3 py-1.5 rounded-lg font-medium text-xs flex items-center gap-1.5"
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#1351AA]" />
+                  <Plus className="w-3.5 h-3.5 text-[#D4B483]" />
                   Widget
                 </button>
               </div>
 
               {dev2OfflineChanges.length > 0 && (
-                <div className="p-2.5 rounded-lg bg-[#D97706]/10 border border-[#D97706]/30 text-[11px] font-mono text-[#B45309]">
+                <div className="p-2.5 rounded-lg bg-[#D4B483]/10 border border-[#D4B483]/30 text-[11px] font-mono text-[#E8D5B7]">
                   {dev2OfflineChanges.length} offline edit(s) pending — click RECONNECT to run 3-way CRDT merge.
                 </div>
               )}

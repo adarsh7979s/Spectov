@@ -1,5 +1,5 @@
 // ========================================================
-// Stage 2: In-Memory Metric Calculations & Scratchpad
+// Stage 2: In-Memory Metric Calculations (Neural Noir)
 // ========================================================
 import React, { useState } from 'react';
 import { useOperationalState } from '../../engine/StateContext';
@@ -84,42 +84,42 @@ export const Stage2MetricsScratchpad: React.FC = () => {
   const mrrFormula = formulas.find(f => f.id === 'f-1');
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto p-6 sm:p-8 animate-spring-up">
+    <div className="space-y-6 max-w-4xl mx-auto p-6 sm:p-8 animate-spring-up">
       <SectionIndex
         index="02"
         label="Live Formula Engine"
         rightSlot={
           <div className="flex items-center gap-2">
             {!canEditFormulas && (
-              <span className="px-2 py-0.5 rounded bg-[#DC2626]/10 text-[#B91C1C] border border-[#DC2626]/25 text-[10px] font-mono font-semibold flex items-center gap-1">
+              <span className="px-2 py-0.5 rounded bg-[#F43F5E]/15 text-[#FDA4AF] border border-[#F43F5E]/35 text-[10px] font-mono font-semibold flex items-center gap-1">
                 <Lock className="w-3 h-3" />
                 READ-ONLY ({currentRole.toUpperCase()})
               </span>
             )}
-            <span className="px-2.5 py-1 rounded-md bg-[#F7F7F5] border border-[#141414]/[0.12] text-xs font-mono">
-              <span className="text-[#73736D]">NET MRR </span>
-              <SlidingCounter value={mrrFormula?.sampleOutput || '$184,520'} className="text-[#15803D] font-semibold" />
+            <span className="px-2.5 py-1 rounded-md bg-[#111111] border border-[#C8A97E]/25 text-xs font-mono">
+              <span className="text-[#8A857E]">NET MRR </span>
+              <SlidingCounter value={mrrFormula?.sampleOutput || '$184,520'} className="text-[#D4B483] font-semibold" />
             </span>
           </div>
         }
       />
 
       <div>
-        <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[#141414]">
+        <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[#F3EFEA]">
           Temporary Calculations & Live Scratchpad
         </h2>
-        <p className="text-xs text-[#6B6B66] mt-1">
+        <p className="text-xs text-[#8A857E] mt-1">
           Recursive-descent expression engine wired to Stage 01 telemetry and bound Stage 03 KPI cards.
         </p>
       </div>
 
-      {/* Telemetry Variable Chips */}
-      <div className="p-4 rounded-xl paper-card">
+      {/* Telemetry Variables */}
+      <div className="p-4 rounded-xl noir-card">
         <div className="flex items-center justify-between mb-2.5">
-          <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#73736D] font-semibold">
+          <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#8A857E]">
             Telemetry Variables (click to insert)
           </span>
-          <span className="text-[10px] text-[#73736D] font-mono">SUM · AVG · MIN · MAX · ROUND</span>
+          <span className="text-[10px] text-[#8A857E] font-mono">SUM · AVG · MIN · MAX · ROUND</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {LIVE_METRIC_VARIABLES.map(v => (
@@ -129,9 +129,9 @@ export const Stage2MetricsScratchpad: React.FC = () => {
               disabled={!canEditFormulas}
               onClick={() => insertVariableToken(v.key)}
               title={`${v.label}: ${v.value.toLocaleString()}`}
-              className="px-2 py-1 rounded-md bg-white hover:bg-[#ECECE8] border border-[#141414]/[0.12] hover:border-[#1351AA]/50 text-[11px] font-mono text-[#141414] transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+              className="px-2 py-1 rounded-md bg-[#0A0A0A] hover:bg-[#171614] border border-[#C8A97E]/20 hover:border-[#D4B483]/60 text-[11px] font-mono text-[#F3EFEA] transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
             >
-              {v.key} <span className="text-[#73736D]">= {v.value.toLocaleString()}</span>
+              {v.key} <span className="text-[#8A857E]">= {v.value.toLocaleString()}</span>
             </button>
           ))}
         </div>
@@ -139,41 +139,44 @@ export const Stage2MetricsScratchpad: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-3">
-          <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#73736D] flex items-center justify-between">
+          <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8A857E] flex items-center justify-between">
             <span>Staged Formulas</span>
-            <span className="text-[#B45309] font-semibold">
-              {formulas.filter(f => f.isDirty).length} unsaved drafts
+            <span className="text-[#D4B483]">
+              {(() => {
+                const draftCount = formulas.filter(f => f.isDirty).length;
+                return `${draftCount} unsaved ${draftCount === 1 ? 'draft' : 'drafts'}`;
+              })()}
             </span>
           </div>
 
-          <div className="divide-y divide-[#141414]/[0.08] border border-[#141414]/[0.12] rounded-xl overflow-hidden bg-[#F7F7F5] shadow-sm">
+          <div className="divide-y divide-[#C8A97E]/15 border border-[#C8A97E]/20 rounded-xl overflow-hidden bg-[#111111]">
             {formulas.map(f => (
               <div
                 key={f.id}
                 className={`p-4 transition-colors ${
                   f.status === 'error'
-                    ? 'bg-[#DC2626]/[0.04]'
+                    ? 'bg-[#F43F5E]/[0.05]'
                     : f.isDirty
-                    ? 'bg-[#D97706]/[0.03]'
+                    ? 'bg-[#D4B483]/[0.04]'
                     : ''
                 }`}
               >
                 <div className="flex items-center justify-between mb-2.5 gap-2">
-                  <div className="flex items-center gap-2 font-semibold text-sm text-[#141414]">
-                    <Hash className="w-3.5 h-3.5 text-[#1351AA]" />
+                  <div className="flex items-center gap-2 font-medium text-sm text-[#F3EFEA]">
+                    <Hash className="w-3.5 h-3.5 text-[#D4B483]" />
                     <span>{f.name}</span>
                     {f.isDirty && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#D97706]/10 text-[#B45309] border border-[#D97706]/30">
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#D4B483]/15 text-[#D4B483] border border-[#D4B483]/30">
                         DRAFT
                       </span>
                     )}
                   </div>
 
                   <span
-                    className={`text-xs font-mono px-2.5 py-1 rounded-md bg-white font-semibold border ${
+                    className={`text-xs font-mono px-2.5 py-1 rounded-md bg-[#0A0A0A] font-semibold border ${
                       f.status === 'error'
-                        ? 'text-[#B91C1C] border-[#DC2626]/35 flex items-center gap-1'
-                        : 'text-[#15803D] border-[#141414]/[0.1]'
+                        ? 'text-[#FDA4AF] border-[#F43F5E]/40 flex items-center gap-1'
+                        : 'text-[#E8D5B7] border-[#C8A97E]/25'
                     }`}
                   >
                     {f.status === 'error' && <AlertCircle className="w-3 h-3" />}
@@ -188,33 +191,33 @@ export const Stage2MetricsScratchpad: React.FC = () => {
                   onFocus={() => setActiveFormulaId(f.id)}
                   onChange={(e) => handleFormulaChange(f.id, e.target.value)}
                   placeholder="Enter formula e.g. SUM(NewMRR, ExpansionMRR) - ChurnMRR"
-                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#141414]/[0.12] font-mono text-xs text-[#141414] focus:outline-none focus:border-[#1351AA] disabled:opacity-55 disabled:cursor-not-allowed"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0A0A0A] border border-[#C8A97E]/20 font-mono text-xs text-[#F3EFEA] focus:outline-none focus:border-[#D4B483] disabled:opacity-55 disabled:cursor-not-allowed"
                 />
               </div>
             ))}
           </div>
 
-          <form onSubmit={handleAddFormula} className="p-3.5 rounded-xl bg-[#F7F7F5] border border-dashed border-[#141414]/[0.2] flex flex-col sm:flex-row gap-2.5">
+          <form onSubmit={handleAddFormula} className="p-3.5 rounded-xl bg-[#111111] border border-dashed border-[#C8A97E]/30 flex flex-col sm:flex-row gap-2.5">
             <input
               type="text"
               disabled={!canEditFormulas}
-              placeholder="Formula Name (e.g. Blended CAC)"
+              placeholder="Name (e.g. Blended CAC)"
               value={newFormulaName}
               onChange={(e) => setNewFormulaName(e.target.value)}
-              className="flex-1 px-3 py-2 rounded-lg bg-white border border-[#141414]/[0.12] text-xs text-[#141414] focus:outline-none focus:border-[#1351AA] disabled:opacity-55"
+              className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-[#0A0A0A] border border-[#C8A97E]/20 text-xs text-[#F3EFEA] focus:outline-none focus:border-[#D4B483] disabled:opacity-55"
             />
             <input
               type="text"
               disabled={!canEditFormulas}
-              placeholder="e.g. TotalSpend / NewDeals"
+              placeholder="Formula (e.g. Spend / Deals)"
               value={newFormulaExpr}
               onChange={(e) => setNewFormulaExpr(e.target.value)}
-              className="flex-1 px-3 py-2 rounded-lg bg-white border border-[#141414]/[0.12] font-mono text-xs text-[#141414] focus:outline-none focus:border-[#1351AA] disabled:opacity-55"
+              className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-[#0A0A0A] border border-[#C8A97E]/20 font-mono text-xs text-[#F3EFEA] focus:outline-none focus:border-[#D4B483] disabled:opacity-55"
             />
             <button
               type="submit"
               disabled={!canEditFormulas}
-              className="btn-cobalt px-3.5 py-2 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed"
+              className="btn-champagne px-3.5 py-2 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 whitespace-nowrap flex-shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Formula
@@ -223,16 +226,16 @@ export const Stage2MetricsScratchpad: React.FC = () => {
         </div>
 
         <div className="space-y-3">
-          <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#73736D] flex items-center justify-between">
+          <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8A857E] flex items-center justify-between">
             <span className="flex items-center gap-1.5">
-              <FileText className="w-3.5 h-3.5 text-[#1351AA]" />
+              <FileText className="w-3.5 h-3.5 text-[#D4B483]" />
               Scratchpad
             </span>
-            <span className="text-[10px] text-[#15803D] font-semibold">LIVE SYNC</span>
+            <span className="text-[10px] text-[#22C55E]">LIVE SYNC</span>
           </div>
 
-          <div className="p-3.5 rounded-xl paper-card flex flex-col h-[320px]">
-            <p className="text-[11px] text-[#6B6B66] mb-2.5">
+          <div className="p-3.5 rounded-xl noir-card flex flex-col h-[320px]">
+            <p className="text-[11px] text-[#8A857E] mb-2.5">
               Keystroke-level synced notes preserved across tab closes, crashes, and device switches.
             </p>
             <textarea
@@ -242,23 +245,23 @@ export const Stage2MetricsScratchpad: React.FC = () => {
                 updatePath('temporaryCalculations.scratchpadNotes', e.target.value, 'Edited scratchpad notes');
               }}
               placeholder="Type temporary hypothesis notes..."
-              className="w-full flex-1 p-3 rounded-lg bg-white border border-[#141414]/[0.12] text-xs font-mono text-[#141414] resize-none focus:outline-none focus:border-[#1351AA] disabled:opacity-55"
+              className="w-full flex-1 p-3 rounded-lg bg-[#0A0A0A] border border-[#C8A97E]/20 text-xs font-mono text-[#E5DFD5] resize-none focus:outline-none focus:border-[#D4B483] disabled:opacity-55"
             />
           </div>
         </div>
       </div>
 
-      <div className="flex justify-between pt-4 border-t border-[#141414]/[0.1]">
+      <div className="flex justify-between pt-4 border-t border-[#C8A97E]/15">
         <button
           onClick={() => updatePath('workflow.currentStep', 1, 'Returned to Stage 1')}
-          className="btn-paper px-4 py-2 rounded-lg font-medium text-xs"
+          className="btn-noir px-4 py-2 rounded-lg font-medium text-xs"
         >
           Back to Stage 01
         </button>
 
         <button
           onClick={() => updatePath('workflow.currentStep', 3, 'Advanced to Stage 3: Canvas Layout')}
-          className="btn-cobalt flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-xs"
+          className="btn-champagne flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-xs"
         >
           Proceed to Stage 03: Canvas
           <ArrowRight className="w-3.5 h-3.5" />

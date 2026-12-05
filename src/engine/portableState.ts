@@ -59,6 +59,46 @@ export function buildMagicResumeUrl(state: OperationalState): string {
   return `${base}?session=${sessionParam}#${HASH_PREFIX}${token}`;
 }
 
+/**
+ * Builds a QR-safe URL guaranteed to stay well within QR Version 40 capacity (~2200 chars),
+ * prioritizing the full snapshot and compacting secondary arrays only when needed.
+ */
+export function buildQrPairingUrl(state: OperationalState): { url: string; isCompact: boolean } {
+  const fullUrl = buildMagicResumeUrl(state);
+  if (fullUrl.length <= 2200) {
+    return { url: fullUrl, isCompact: false };
+  }
+
+  const loc = typeof window !== 'undefined' ? window.location : null;
+  const base = loc ? `${loc.origin}${loc.pathname}` : 'http://localhost:5173/';
+  const sessionParam = encodeURIComponent(state.meta.sessionId);
+
+  const compactedState: OperationalState = {
+    ...state,
+    unsavedWork: {
+      ...state.unsavedWork,
+      widgets: state.unsavedWork.widgets.slice(0, 2)
+    },
+    temporaryCalculations: {
+      ...state.temporaryCalculations,
+      formulas: state.temporaryCalculations.formulas.slice(0, 1),
+      scratchpadNotes: state.temporaryCalculations.scratchpadNotes.slice(0, 100)
+    },
+    partiallyCompletedActions: {
+      ...state.partiallyCompletedActions,
+      stagedBatchOps: state.partiallyCompletedActions.stagedBatchOps.slice(0, 1)
+    },
+    automations: state.automations ? state.automations.slice(0, 2) : []
+  };
+
+  const compactUrl = `${base}?session=${sessionParam}#${HASH_PREFIX}${encodePortableState(compactedState)}`;
+  if (compactUrl.length <= 2200) {
+    return { url: compactUrl, isCompact: true };
+  }
+
+  return { url: `${base}?session=${sessionParam}`, isCompact: true };
+}
+
 export function extractPortableStateFromLocation(): {
   state: OperationalState | null;
   sessionId: string | null;

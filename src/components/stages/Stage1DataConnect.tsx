@@ -1,5 +1,5 @@
 // ========================================================
-// Stage 1: Data Modeling & Schema Connections
+// Stage 1: Data Modeling & Schema Connections (Neural Noir)
 // ========================================================
 import React from 'react';
 import { useOperationalState } from '../../engine/StateContext';
@@ -26,12 +26,12 @@ export const Stage1DataConnect: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto p-6 sm:p-8 animate-spring-up">
+    <div className="space-y-6 max-w-4xl mx-auto p-6 sm:p-8 animate-spring-up">
       <SectionIndex
         index="01"
         label="Data Modeling & Schema"
         rightSlot={
-          <span className="font-mono text-[10px] text-[#73736D]">
+          <span className="font-mono text-[10px] text-[#8A857E]">
             {activeFilters.length} ACTIVE FILTERS
           </span>
         }
@@ -39,10 +39,10 @@ export const Stage1DataConnect: React.FC = () => {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[#141414]">
+          <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[#F3EFEA]">
             Production Data Sources & Staging Filters
           </h2>
-          <p className="text-xs text-[#6B6B66] mt-1">
+          <p className="text-xs text-[#8A857E] mt-1">
             Schema bindings and staging filter pills synchronized continuously across devices.
           </p>
         </div>
@@ -56,8 +56,8 @@ export const Stage1DataConnect: React.FC = () => {
                 onClick={() => toggleFilter(pill)}
                 className={`px-2.5 py-1 rounded-md font-mono text-[11px] font-medium border transition-colors ${
                   active
-                    ? 'bg-[#1351AA] text-white border-[#0F428D]'
-                    : 'bg-[#F7F7F5] text-[#6B6B66] border-[#141414]/[0.12] hover:text-[#141414]'
+                    ? 'bg-[#D4B483] text-[#0A0A0A] border-[#E8D5B7] font-semibold'
+                    : 'bg-[#111111] text-[#8A857E] border-[#C8A97E]/20 hover:text-[#F3EFEA]'
                 }`}
               >
                 {pill}
@@ -67,27 +67,27 @@ export const Stage1DataConnect: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-[#141414]/[0.12] border border-[#141414]/[0.12] rounded-xl overflow-hidden shadow-sm">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-[#C8A97E]/20 border border-[#C8A97E]/20 rounded-xl overflow-hidden">
         {tables.map(tbl => (
-          <div key={tbl.name} className="p-5 bg-[#F7F7F5] hover:bg-white transition-colors">
+          <div key={tbl.name} className="p-5 bg-[#111111] hover:bg-[#171614] transition-colors">
             <div className="flex items-center justify-between mb-3.5">
-              <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[#141414]">
-                <Table className="w-3.5 h-3.5 text-[#1351AA]" />
+              <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[#F3EFEA]">
+                <Table className="w-3.5 h-3.5 text-[#D4B483]" />
                 {tbl.name}
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#ECECE8] text-[#6B6B66] border border-[#141414]/[0.08]">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#0A0A0A] text-[#8A857E] border border-[#C8A97E]/15">
                 {tbl.rows}
               </span>
             </div>
 
-            <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#73736D] mb-2">
+            <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#8A857E] mb-2">
               Columns
             </div>
             <div className="flex flex-wrap gap-1.5">
               {tbl.cols.map(c => (
                 <span
                   key={c}
-                  className="text-[11px] font-mono px-2 py-0.5 rounded bg-white text-[#141414] border border-[#141414]/[0.1]"
+                  className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#0A0A0A] text-[#D8D2C7] border border-[#C8A97E]/15"
                 >
                   {c}
                 </span>
@@ -97,18 +97,18 @@ export const Stage1DataConnect: React.FC = () => {
         ))}
       </div>
 
-      <div className="p-5 rounded-xl paper-card">
+      <div className="p-5 rounded-xl noir-card">
         <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-[0.12em] text-[#73736D]">
-            <Filter className="w-3.5 h-3.5 text-[#1351AA]" />
+          <div className="flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-[0.12em] text-[#8A857E]">
+            <Filter className="w-3.5 h-3.5 text-[#D4B483]" />
             Operational SQL Staging Query
           </div>
-          <span className="text-[10px] font-mono text-[#15803D] bg-[#16A34A]/10 px-2 py-0.5 rounded border border-[#16A34A]/25 font-semibold">
+          <span className="text-[10px] font-mono text-[#22C55E] bg-[#22C55E]/10 px-2 py-0.5 rounded border border-[#22C55E]/25">
             EVALUATED
           </span>
         </div>
 
-        <pre className="p-4 rounded-lg bg-white font-mono text-xs text-[#141414] border border-[#141414]/[0.1] overflow-x-auto leading-relaxed">
+        <pre className="p-4 rounded-lg bg-[#0A0A0A] font-mono text-xs text-[#E8D5B7] border border-[#C8A97E]/15 overflow-x-auto leading-relaxed">
 {`SELECT s.customer_id, s.amount AS mrr, d.stage, d.arr_value
 FROM stripe_subscriptions s
 JOIN hubspot_deals_pipeline d ON s.customer_id = d.deal_id
@@ -120,7 +120,7 @@ WHERE s.status = 'active'
       <div className="flex justify-end pt-2">
         <button
           onClick={() => updatePath('workflow.currentStep', 2, 'Advanced to Stage 2')}
-          className="btn-cobalt flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-xs"
+          className="btn-champagne flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-xs"
         >
           Proceed to Stage 02: Scratchpad
           <ArrowRight className="w-3.5 h-3.5" />

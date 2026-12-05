@@ -1,5 +1,5 @@
 // ========================================================
-// Minimalist Dynamic UI Primitives (Light Architectural Stone)
+// Minimalist Dynamic UI Primitives (Neural Noir)
 // ========================================================
 import React, { useLayoutEffect, useRef, useState } from 'react';
 
@@ -63,11 +63,11 @@ export function GlideTabs<T extends string>({
   return (
     <div
       ref={containerRef}
-      className={`relative inline-flex items-center rounded-lg bg-[#E3E3DE] border border-[#141414]/[0.1] p-0.5 select-none ${className}`}
+      className={`relative inline-flex items-center rounded-lg bg-[#0A0A0A] border border-[#C8A97E]/25 p-0.5 select-none ${className}`}
     >
       <span
         aria-hidden="true"
-        className="absolute top-0.5 bottom-0.5 rounded-md bg-white border border-[#141414]/[0.1] shadow-sm transition-all duration-300 ease-spring pointer-events-none"
+        className="absolute top-0.5 bottom-0.5 rounded-md bg-[#1D1B18] border border-[#D4B483]/40 transition-all duration-300 ease-spring pointer-events-none"
         style={{
           transform: `translateX(${pillStyle.left - 2}px)`,
           width: `${pillStyle.width}px`,
@@ -87,8 +87,8 @@ export function GlideTabs<T extends string>({
             onClick={() => onChange(opt.id)}
             className={`relative z-10 flex items-center gap-1.5 rounded-md font-medium transition-colors duration-200 ${padCls} ${
               isActive
-                ? opt.activeTextClass || 'text-[#141414]'
-                : 'text-[#6B6B66] hover:text-[#141414]'
+                ? opt.activeTextClass || 'text-[#F3EFEA]'
+                : 'text-[#8A857E] hover:text-[#D4B483]'
             }`}
           >
             {opt.icon}
@@ -106,10 +106,10 @@ export const SectionIndex: React.FC<{
   rightSlot?: React.ReactNode;
 }> = ({ index, label, rightSlot }) => (
   <div className="flex items-center gap-3 w-full">
-    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1351AA] whitespace-nowrap">
-      [ {index} — {label} ]
+    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D4B483] whitespace-nowrap">
+      {index} · {label}
     </span>
-    <span className="flex-1 h-px bg-[#141414]/[0.12]" />
+    <span className="flex-1 h-px bg-[#C8A97E]/20" />
     {rightSlot}
   </div>
 );
