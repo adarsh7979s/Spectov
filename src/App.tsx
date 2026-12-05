@@ -12,6 +12,7 @@ import { TimeMachineModal } from './components/TimeMachineModal';
 import { StateInspectorDrawer } from './components/StateInspectorDrawer';
 import { DualDeviceSimulator } from './components/DualDeviceSimulator';
 import { ResurrectionSpotlight } from './components/ResurrectionSpotlight';
+import { SectionIndex } from './components/MotionPrimitives';
 
 // Stage Views
 import { Stage1DataConnect } from './components/stages/Stage1DataConnect';
@@ -33,30 +34,37 @@ const MainLayout: React.FC = () => {
 
     if (state.navigation.activeView === 'audit_log') {
       return (
-        <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-            <div>
-              <h2 className="text-lg font-bold text-white">Operational Audit & Causal Event Log</h2>
-              <p className="text-xs text-slate-400">
-                Synced view state (`navigation.activeView = audit_log`) • {checkpoints.length} recorded checkpoints
-              </p>
-            </div>
-            <button
-              onClick={() => updatePath('navigation.activeView', 'dashboard_designer', 'Returned to Studio Designer')}
-              className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white"
-            >
-              Back to Studio Designer
-            </button>
-          </div>
-          <div className="space-y-2">
+        <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-5 animate-spring-up">
+          <SectionIndex
+            index="AUDIT"
+            label="Causal Operational Event Log"
+            rightSlot={
+              <button
+                onClick={() => updatePath('navigation.activeView', 'dashboard_designer', 'Returned to Studio Designer')}
+                className="btn-keycap px-3 py-1.5 rounded-md text-xs font-semibold"
+              >
+                Back to Studio
+              </button>
+            }
+          />
+          <p className="text-xs font-mono text-[#8E929B]">
+            navigation.activeView = audit_log • {checkpoints.length} persisted checkpoints
+          </p>
+          <div className="rounded-xl hairline-panel divide-y divide-white/[0.07] overflow-hidden">
             {checkpoints.slice(0, 15).map(cp => (
-              <div key={cp.id} className="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between text-xs">
-                <div>
-                  <span className="font-mono font-bold text-indigo-300">{cp.label}</span>
-                  <span className="text-slate-400 ml-2">{cp.description}</span>
+              <div
+                key={cp.id}
+                className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-[#15181E] transition-colors"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/[0.05] text-[#E8913C] border border-white/[0.08]">
+                    S{cp.step}
+                  </span>
+                  <span className="font-medium text-[#FAFAFA]">{cp.label}</span>
+                  <span className="text-[#8E929B] font-mono text-[11px]">{cp.description}</span>
                 </div>
-                <div className="font-mono text-[11px] text-slate-500">
-                  {cp.deviceName} • Stage {cp.step} • {new Date(cp.timestamp).toLocaleTimeString()}
+                <div className="font-mono text-[11px] text-[#8E929B] whitespace-nowrap">
+                  {cp.deviceName} · {new Date(cp.timestamp).toLocaleTimeString()}
                 </div>
               </div>
             ))}
@@ -82,50 +90,32 @@ const MainLayout: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-indigo-500 selection:text-white">
-      {/* Top Header */}
-      <Header
-        onOpenQR={() => setIsQROpen(true)}
-        onOpenHistory={() => setIsHistoryOpen(true)}
-        onOpenInspector={() => setIsInspectorOpen(true)}
-      />
+    <div className="relative min-h-screen bg-[#07080A] text-[#F4F4F5] flex flex-col selection:bg-[#E8913C] selection:text-[#07080A]">
+      {/* Subtle grain + restricted warm-aurora top horizon */}
+      <div className="fixed inset-0 noise-overlay z-0" aria-hidden="true" />
+      <div className="fixed top-0 inset-x-0 h-44 aurora-top-strip z-0" aria-hidden="true" />
 
-      {/* Dual Device Live Simulator (Toggled) */}
-      {isDualSimulator && <DualDeviceSimulator />}
+      <div className="relative z-10 flex flex-col min-h-screen">
+        <Header
+          onOpenQR={() => setIsQROpen(true)}
+          onOpenHistory={() => setIsHistoryOpen(true)}
+          onOpenInspector={() => setIsInspectorOpen(true)}
+        />
 
-      {/* 5-Stage Operational Pipeline Stepper */}
-      <WorkflowStepper />
+        {isDualSimulator && <DualDeviceSimulator />}
 
-      {/* Active Stage Body */}
-      <main className="flex-1 overflow-x-hidden">
-        {renderActiveStage()}
-      </main>
+        <WorkflowStepper />
 
-      {/* Contextual Handoff Resume Banner & Modal */}
+        <main className="flex-1 overflow-x-hidden">
+          {renderActiveStage()}
+        </main>
+      </div>
+
       <ResumeHandoffBanner />
-
-      {/* 3-Way Conflict Resolution Modal */}
       <ConflictModal />
-
-      {/* Device Pairing & QR Code Modal */}
-      <DeviceHandoffModal
-        isOpen={isQROpen}
-        onClose={() => setIsQROpen(false)}
-      />
-
-      {/* Time-Travel Event History Modal */}
-      <TimeMachineModal
-        isOpen={isHistoryOpen}
-        onClose={() => setIsHistoryOpen(false)}
-      />
-
-      {/* Operational State Telemetry Inspector Drawer */}
-      <StateInspectorDrawer
-        isOpen={isInspectorOpen}
-        onClose={() => setIsInspectorOpen(false)}
-      />
-
-      {/* Continuity Telemetry HUD & Animated Resurrection Replay */}
+      <DeviceHandoffModal isOpen={isQROpen} onClose={() => setIsQROpen(false)} />
+      <TimeMachineModal isOpen={isHistoryOpen} onClose={() => setIsHistoryOpen(false)} />
+      <StateInspectorDrawer isOpen={isInspectorOpen} onClose={() => setIsInspectorOpen(false)} />
       <ResurrectionSpotlight />
     </div>
   );

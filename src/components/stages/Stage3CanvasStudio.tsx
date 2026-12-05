@@ -1,11 +1,10 @@
 // ========================================================
 // Stage 3: Visual Canvas Studio & Dashboard Designer
-// Solves: Unsaved work, UI position, selected components, canvas drafts
 // ========================================================
 import React, { useRef, useEffect } from 'react';
 import { useOperationalState } from '../../engine/StateContext';
+import { SectionIndex, SlidingCounter } from '../MotionPrimitives';
 import {
-  LayoutDashboard,
   Plus,
   Trash2,
   TrendingUp,
@@ -34,7 +33,6 @@ export const Stage3CanvasStudio: React.FC = () => {
   const selectedWidget = state.unsavedWork.widgets.find(w => w.id === selectedWidgetId) || null;
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Synchronize scroll position into operational state (debounced)
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -58,7 +56,6 @@ export const Stage3CanvasStudio: React.FC = () => {
     };
   }, [updatePath]);
 
-  // Apply remote scroll updates smoothly when changed externally
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -73,12 +70,10 @@ export const Stage3CanvasStudio: React.FC = () => {
     updatePath('ui.canvasPanZoom.zoom', clamped, `Adjusted canvas zoom to ${Math.round(clamped * 100)}%`);
   };
 
-  // Widget selection handler
   const handleSelectWidget = (widgetId: string) => {
     updatePath('selection.selectedWidgetIds', [widgetId], `Selected widget: ${widgetId}`);
   };
 
-  // Add new draft widget
   const handleAddWidget = (type: CanvasWidget['type']) => {
     const newWidget: CanvasWidget = {
       id: 'w-draft-' + Date.now().toString(36),
@@ -92,8 +87,8 @@ export const Stage3CanvasStudio: React.FC = () => {
       y: 0,
       w: type === 'kpi' ? 3 : 6,
       h: type === 'kpi' ? 2 : 3,
-      color: '#6366f1',
-      isDraft: true // Marked as unsaved draft
+      color: '#E8913C',
+      isDraft: true
     };
 
     updateState(prev => {
@@ -104,7 +99,6 @@ export const Stage3CanvasStudio: React.FC = () => {
     }, `Added new ${type} widget to canvas`);
   };
 
-  // Remove widget
   const handleDeleteWidget = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     updateState(prev => {
@@ -117,7 +111,6 @@ export const Stage3CanvasStudio: React.FC = () => {
     }, `Removed widget ${id}`);
   };
 
-  // Update selected widget properties
   const handleUpdateWidgetProp = (key: keyof CanvasWidget, value: any) => {
     if (!selectedWidgetId) return;
 
@@ -133,21 +126,31 @@ export const Stage3CanvasStudio: React.FC = () => {
   };
 
   return (
-    <div 
+    <div
       id="main-stage-viewport"
       ref={containerRef}
-      className="space-y-6 max-w-7xl mx-auto p-4 sm:p-6 overflow-y-auto max-h-[calc(100vh-140px)]"
+      className="space-y-6 max-w-7xl mx-auto p-4 sm:p-6 overflow-y-auto max-h-[calc(100vh-170px)] animate-spring-up"
     >
-      {/* Title & Unsaved Meta Editor */}
-      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 p-5 rounded-2xl bg-slate-900 border border-slate-800">
-        <div className="flex-1 space-y-2">
+      <SectionIndex
+        index="03"
+        label="Visual Canvas Studio"
+        rightSlot={
+          <span className="font-mono text-[10px] text-[#E8913C]">
+            {widgets.filter(w => w.isDraft).length} DRAFT COMPONENTS
+          </span>
+        }
+      />
+
+      {/* Dashboard Title & Toolbar */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl hairline-panel">
+        <div className="flex-1 space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Dashboard Specification (Uncommitted Draft)
+            <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#8E929B]">
+              Dashboard Spec
             </span>
             {state.unsavedWork.dirtyFields['dashboardTitle'] && (
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                unsaved title draft
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#E8913C]/15 text-[#E8913C] border border-[#E8913C]/30">
+                UNSAVED DRAFT
               </span>
             )}
           </div>
@@ -163,7 +166,7 @@ export const Stage3CanvasStudio: React.FC = () => {
               }, 'Updated dashboard title', 'unsavedWork.dashboardTitle');
             }}
             placeholder="Dashboard Title..."
-            className="w-full text-lg sm:text-2xl font-black bg-transparent text-white border-b border-transparent hover:border-slate-700 focus:border-indigo-500 focus:outline-none transition-colors"
+            className="w-full font-display text-lg sm:text-2xl font-bold tracking-[-0.03em] bg-transparent text-[#FAFAFA] border-b border-transparent hover:border-white/[0.14] focus:border-[#E8913C] focus:outline-none transition-colors"
           />
           <input
             type="text"
@@ -176,48 +179,48 @@ export const Stage3CanvasStudio: React.FC = () => {
               }, 'Updated dashboard description', 'unsavedWork.dashboardDescription');
             }}
             placeholder="Add operational notes or description..."
-            className="w-full text-xs text-slate-400 bg-transparent border-b border-transparent hover:border-slate-700 focus:border-indigo-500 focus:outline-none transition-colors"
+            className="w-full text-xs text-[#8E929B] bg-transparent border-b border-transparent hover:border-white/[0.14] focus:border-[#E8913C] focus:outline-none transition-colors"
           />
         </div>
 
-        {/* Toolbar: Add Widgets & Zoom */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Toolbar */}
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             onClick={() => handleAddWidget('kpi')}
-            className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition-colors"
+            className="px-2.5 py-1.5 rounded-lg bg-[#07080A] hover:bg-[#15181E] border border-white/[0.1] text-xs font-medium text-[#E4E4E7] flex items-center gap-1.5 transition-colors"
           >
-            <Plus className="w-3.5 h-3.5 text-indigo-400" />
-            + KPI Card
+            <Plus className="w-3.5 h-3.5 text-[#E8913C]" />
+            KPI
           </button>
           <button
             onClick={() => handleAddWidget('line_chart')}
-            className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition-colors"
+            className="px-2.5 py-1.5 rounded-lg bg-[#07080A] hover:bg-[#15181E] border border-white/[0.1] text-xs font-medium text-[#E4E4E7] flex items-center gap-1.5 transition-colors"
           >
-            <TrendingUp className="w-3.5 h-3.5 text-sky-400" />
-            + Line Chart
+            <TrendingUp className="w-3.5 h-3.5 text-[#22C55E]" />
+            Line
           </button>
           <button
             onClick={() => handleAddWidget('bar_chart')}
-            className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition-colors"
+            className="px-2.5 py-1.5 rounded-lg bg-[#07080A] hover:bg-[#15181E] border border-white/[0.1] text-xs font-medium text-[#E4E4E7] flex items-center gap-1.5 transition-colors"
           >
-            <BarChart2 className="w-3.5 h-3.5 text-emerald-400" />
-            + Bar Chart
+            <BarChart2 className="w-3.5 h-3.5 text-[#38BDF8]" />
+            Bar
           </button>
-          <div className="flex items-center gap-1 pl-2 border-l border-slate-800">
+          <div className="flex items-center gap-1 pl-2 ml-1 border-l border-white/[0.09]">
             <button
               onClick={() => setZoom(zoom - 0.1)}
               title="Zoom Out"
-              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
+              className="p-1.5 rounded-md bg-[#07080A] hover:bg-[#15181E] border border-white/[0.09] text-[#A1A1AA]"
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
-            <span className="text-[11px] font-mono text-slate-400 w-10 text-center">
+            <span className="text-[11px] font-mono text-[#8E929B] w-10 text-center tabular-nums">
               {Math.round(zoom * 100)}%
             </span>
             <button
               onClick={() => setZoom(zoom + 0.1)}
               title="Zoom In"
-              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
+              className="p-1.5 rounded-md bg-[#07080A] hover:bg-[#15181E] border border-white/[0.09] text-[#A1A1AA]"
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
@@ -225,211 +228,200 @@ export const Stage3CanvasStudio: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Workspace Layout: Canvas Grid (Left) + Selected Widget Inspector (Right) */}
+      {/* Main Workspace: Dot-Canvas Surface + Inspector */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Canvas Visual Grid (8 or 9 cols) */}
-        <div className="lg:col-span-8 space-y-4">
-          <div className="flex items-center justify-between text-xs text-slate-400 font-medium">
-            <span className="flex items-center gap-2">
-              <LayoutDashboard className="w-4 h-4 text-indigo-400" />
-              Active Canvas Surface ({widgets.length} Components)
-            </span>
-            <span className="text-[11px] font-mono text-indigo-300">
-              {widgets.filter(w => w.isDraft).length} Draft Components
-            </span>
-          </div>
+        <div className="lg:col-span-8">
+          <div className="relative p-4 rounded-xl border border-white/[0.09] bg-[#07080A] dot-canvas overflow-hidden">
+            {/* Architectural registration crosshairs */}
+            <span aria-hidden="true" className="absolute top-2 left-2 font-mono text-[10px] text-white/20">+</span>
+            <span aria-hidden="true" className="absolute top-2 right-2 font-mono text-[10px] text-white/20">+</span>
+            <span aria-hidden="true" className="absolute bottom-2 left-2 font-mono text-[10px] text-white/20">+</span>
+            <span aria-hidden="true" className="absolute bottom-2 right-2 font-mono text-[10px] text-white/20">+</span>
 
-          <div
-            className="grid grid-cols-1 sm:grid-cols-2 gap-4 origin-top-left transition-transform duration-200"
-            style={{ transform: `scale(${zoom})` }}
-          >
-            {widgets.map(widget => {
-              const isSelected = widget.id === selectedWidgetId;
+            <div
+              className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 origin-top-left transition-transform duration-200 ease-spring"
+              style={{ transform: `scale(${zoom})` }}
+            >
+              {widgets.map(widget => {
+                const isSelected = widget.id === selectedWidgetId;
 
-              return (
-                <div
-                  id={`widget-${widget.id}`}
-                  key={widget.id}
-                  onClick={() => handleSelectWidget(widget.id)}
-                  className={`group relative p-4 rounded-2xl transition-all cursor-pointer select-none ${
-                    isSelected
-                      ? 'bg-slate-900 ring-2 ring-indigo-500 shadow-xl shadow-indigo-500/10'
-                      : 'bg-slate-900/70 hover:bg-slate-900 border border-slate-800 hover:border-slate-700'
-                  } ${widget.isDraft ? 'border-dashed border-amber-500/50' : ''}`}
-                >
-                  {/* Draft Badge */}
-                  {widget.isDraft && (
-                    <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                      draft
-                    </div>
-                  )}
+                return (
+                  <div
+                    id={`widget-${widget.id}`}
+                    key={widget.id}
+                    onClick={() => handleSelectWidget(widget.id)}
+                    className={`group relative p-4 rounded-xl transition-all duration-200 cursor-pointer select-none ${
+                      isSelected
+                        ? 'bg-[#15181E] border border-[#FAFAFA]/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]'
+                        : 'bg-[#0E1014]/95 hover:bg-[#13161C] border border-white/[0.09] hover:border-white/[0.2]'
+                    } ${widget.isDraft ? 'border-l-2 border-l-[#E8913C]' : ''}`}
+                  >
+                    {widget.isDraft && (
+                      <div className="absolute top-3 right-3 px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold bg-[#E8913C]/15 text-[#E8913C] border border-[#E8913C]/30">
+                        DRAFT
+                      </div>
+                    )}
 
-                  {/* Header */}
-                  <div className="flex items-center justify-between mb-3 pr-10">
-                    <div>
-                      <span className="text-[10px] uppercase font-bold text-slate-500 font-mono flex items-center gap-1.5">
+                    <div className="mb-3 pr-12">
+                      <span className="text-[10px] uppercase font-semibold text-[#8E929B] font-mono flex items-center gap-1.5 tracking-[0.08em]">
                         {widget.metric}
                         {widget.formulaId && (
-                          <span className="inline-flex items-center gap-0.5 text-indigo-400 lowercase" title="Live linked to Stage 2 formula">
+                          <span className="inline-flex items-center gap-0.5 text-[#E8913C] lowercase" title="Live linked to Stage 2 formula">
                             <Link2 className="w-3 h-3" />
                             live
                           </span>
                         )}
                       </span>
-                      <h4 className="text-sm font-bold text-white leading-tight">
+                      <h4 className="text-sm font-semibold text-[#FAFAFA] leading-tight mt-0.5">
                         {widget.title}
                       </h4>
                     </div>
-                  </div>
 
-                  {/* Value / Graphic Preview */}
-                  <div className="my-2">
-                    <div className="text-2xl font-black text-white font-mono">
-                      {widget.value}
+                    <div className="my-2">
+                      <div className="text-2xl font-bold text-[#FAFAFA]">
+                        <SlidingCounter value={widget.value} />
+                      </div>
+                      {widget.change && (
+                        <div className="text-[11px] font-mono text-[#22C55E] mt-1 flex items-center gap-1">
+                          <TrendingUp className="w-3 h-3" />
+                          {widget.change}
+                        </div>
+                      )}
                     </div>
-                    {widget.change && (
-                      <div className="text-xs text-emerald-400 font-semibold mt-1 flex items-center gap-1">
-                        <TrendingUp className="w-3.5 h-3.5" />
-                        {widget.change}
+
+                    {/* Corbel / Blueprint Diagonal-Hatched Sparkbars */}
+                    {widget.type === 'line_chart' && (
+                      <div className="h-14 mt-3 flex items-end gap-1.5 pt-2.5 border-t border-white/[0.07]">
+                        {[35, 48, 42, 60, 55, 75, 82, 94].map((v, i) => (
+                          <div
+                            key={i}
+                            style={{ height: `${v}%` }}
+                            className="flex-1 bar-hatched-amber rounded-t-[2px]"
+                          />
+                        ))}
                       </div>
                     )}
+
+                    {widget.type === 'bar_chart' && (
+                      <div className="h-14 mt-3 flex items-end gap-2 pt-2.5 border-t border-white/[0.07]">
+                        {[65, 40, 85, 30, 95].map((v, i) => (
+                          <div
+                            key={i}
+                            style={{ height: `${v}%` }}
+                            className="flex-1 bar-hatched-mono rounded-t-[2px]"
+                          />
+                        ))}
+                      </div>
+                    )}
+
+                    <button
+                      onClick={(e) => handleDeleteWidget(widget.id, e)}
+                      className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 p-1.5 rounded-md bg-[#07080A] border border-white/[0.1] hover:border-[#F43F5E]/60 text-[#8E929B] hover:text-[#FDA4AF] transition-all"
+                      title="Delete widget"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-
-                  {/* Mock Visual Graph Sparklines */}
-                  {widget.type === 'line_chart' && (
-                    <div className="h-16 mt-3 flex items-end gap-1.5 pt-2 border-t border-slate-800">
-                      {[35, 48, 42, 60, 55, 75, 82, 94].map((v, i) => (
-                        <div
-                          key={i}
-                          style={{ height: `${v}%` }}
-                          className="flex-1 bg-gradient-to-t from-indigo-600 to-sky-400 rounded-t-sm opacity-80"
-                        />
-                      ))}
-                    </div>
-                  )}
-
-                  {widget.type === 'bar_chart' && (
-                    <div className="h-16 mt-3 flex items-end gap-2 pt-2 border-t border-slate-800">
-                      {[65, 40, 85, 30, 95].map((v, i) => (
-                        <div
-                          key={i}
-                          style={{ height: `${v}%` }}
-                          className="flex-1 bg-gradient-to-t from-emerald-600 to-teal-400 rounded-t-sm opacity-80"
-                        />
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Delete Button on Hover */}
-                  <button
-                    onClick={(e) => handleDeleteWidget(widget.id, e)}
-                    className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-300 transition-all"
-                    title="Delete widget"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* Selected Component Inspector (Right Sidebar) */}
+        {/* Selected Component Inspector */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 sticky top-20">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+          <div className="p-5 rounded-xl hairline-panel sticky top-20">
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.08] mb-4">
               <div className="flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-indigo-400" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-white">
-                  Component Inspector
+                <Sliders className="w-3.5 h-3.5 text-[#E8913C]" />
+                <h3 className="text-[11px] font-mono font-semibold uppercase tracking-[0.12em] text-[#FAFAFA]">
+                  Inspector
                 </h3>
               </div>
               {selectedWidget && (
-                <span className="text-[10px] font-mono text-indigo-300 px-2 py-0.5 rounded bg-indigo-950 border border-indigo-500/30">
+                <span className="text-[10px] font-mono text-[#E8913C] px-2 py-0.5 rounded bg-[#07080A] border border-white/[0.09]">
                   {selectedWidget.id}
                 </span>
               )}
             </div>
 
             {selectedWidget ? (
-              <div className="space-y-4">
+              <div className="space-y-3.5">
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-400 block mb-1">
+                  <label className="text-[10px] font-mono uppercase tracking-[0.1em] text-[#8E929B] block mb-1.5">
                     Widget Title
                   </label>
                   <input
                     type="text"
                     value={selectedWidget.title}
                     onChange={(e) => handleUpdateWidgetProp('title', e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-lg bg-[#07080A] border border-white/[0.09] text-xs text-[#FAFAFA] focus:outline-none focus:border-[#E8913C]/60"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-400 block mb-1">
-                    Metric Value (Operational Draft)
+                  <label className="text-[10px] font-mono uppercase tracking-[0.1em] text-[#8E929B] block mb-1.5">
+                    Metric Value
                   </label>
                   <input
                     type="text"
                     value={selectedWidget.value}
                     onChange={(e) => handleUpdateWidgetProp('value', e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-emerald-300 focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-lg bg-[#07080A] border border-white/[0.09] text-xs font-mono text-[#22C55E] focus:outline-none focus:border-[#E8913C]/60"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-400 block mb-1">
+                  <label className="text-[10px] font-mono uppercase tracking-[0.1em] text-[#8E929B] block mb-1.5">
                     Metric Label
                   </label>
                   <input
                     type="text"
                     value={selectedWidget.metric}
                     onChange={(e) => handleUpdateWidgetProp('metric', e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-lg bg-[#07080A] border border-white/[0.09] text-xs text-[#FAFAFA] focus:outline-none focus:border-[#E8913C]/60"
                   />
                 </div>
 
-                <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-                  <span>Draft Status:</span>
+                <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs text-[#8E929B]">
+                  <span className="font-mono text-[11px]">Draft Flag</span>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={selectedWidget.isDraft || false}
                       onChange={(e) => handleUpdateWidgetProp('isDraft', e.target.checked)}
-                      className="rounded bg-slate-950 border-slate-700 text-indigo-600 focus:ring-0"
+                      className="rounded bg-[#07080A] border-white/20 accent-[#E8913C] focus:ring-0"
                     />
-                    <span className="text-xs text-slate-300 font-medium">Mark as Draft</span>
+                    <span className="text-xs text-[#E4E4E7]">Mark as Draft</span>
                   </label>
                 </div>
               </div>
             ) : (
-              <div className="py-8 text-center text-slate-500 text-xs">
-                <Info className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                Select any widget on the canvas to inspect and edit its operational parameters.
+              <div className="py-8 text-center text-[#6E737D] text-xs">
+                <Info className="w-7 h-7 mx-auto mb-2 opacity-60" />
+                Select any component on the canvas to inspect parameters.
               </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Navigation Footer */}
-      <div className="flex justify-between pt-4 border-t border-slate-800">
+      <div className="flex justify-between pt-4 border-t border-white/[0.08]">
         <button
           onClick={() => updatePath('workflow.currentStep', 2, 'Returned to Stage 2')}
-          className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs"
+          className="px-4 py-2 rounded-lg bg-[#0E1014] hover:bg-[#15181E] border border-white/[0.1] text-[#A1A1AA] hover:text-[#FAFAFA] font-medium text-xs transition-colors"
         >
-          Back to Stage 2
+          Back to Stage 02
         </button>
 
         <button
           onClick={() => updatePath('workflow.currentStep', 4, 'Advanced to Stage 4: Automations')}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs shadow-lg shadow-indigo-600/25 transition-all"
+          className="btn-keycap flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-xs"
         >
-          Proceed to Stage 4: Automations
-          <ArrowRight className="w-4 h-4" />
+          Proceed to Stage 04: Automations
+          <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
     </div>
   );
 };
-

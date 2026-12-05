@@ -14,7 +14,7 @@ export const initialWidgets: CanvasWidget[] = [
     y: 0,
     w: 3,
     h: 2,
-    color: '#6366f1'
+    color: '#E8913C'
   },
   {
     id: 'w-kpi-2',
@@ -29,7 +29,7 @@ export const initialWidgets: CanvasWidget[] = [
     y: 0,
     w: 3,
     h: 2,
-    color: '#10b981'
+    color: '#22C55E'
   },
   {
     id: 'w-chart-1',
@@ -43,7 +43,7 @@ export const initialWidgets: CanvasWidget[] = [
     y: 2,
     w: 6,
     h: 4,
-    color: '#8b5cf6',
+    color: '#E8913C',
     isDraft: true // Marked as unsaved draft edit
   },
   {
@@ -58,7 +58,7 @@ export const initialWidgets: CanvasWidget[] = [
     y: 0,
     w: 6,
     h: 3,
-    color: '#3b82f6'
+    color: '#38BDF8'
   },
   {
     id: 'w-donut-1',
@@ -72,7 +72,7 @@ export const initialWidgets: CanvasWidget[] = [
     y: 3,
     w: 6,
     h: 3,
-    color: '#ec4899',
+    color: '#F4F4F5',
     isDraft: false
   }
 ];
@@ -137,7 +137,7 @@ export const createDefaultState = (deviceId: string, deviceName: string): Operat
     branchName: 'main'
   },
   ui: {
-    scrollPosition: { containerId: 'main-stage-viewport', scrollTop: 140, scrollLeft: 0 },
+    scrollPosition: { containerId: 'main-stage-viewport', scrollTop: 0, scrollLeft: 0 },
     viewport: { width: 1440, height: 900, deviceType: 'desktop' },
     canvasPanZoom: { x: 0, y: 0, zoom: 1.0 },
     activeModal: null,

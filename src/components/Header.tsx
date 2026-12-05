@@ -1,9 +1,10 @@
 // ========================================================
-// Top Navigation Header with Device & Sync Controls
+// Top Navigation Header — Obsidian Hairline Command Bar
 // ========================================================
 import React, { useState } from 'react';
 import { useOperationalState } from '../engine/StateContext';
 import { buildMagicResumeUrl } from '../engine/portableState';
+import { GlideTabs, SlidingCounter } from './MotionPrimitives';
 import {
   Laptop,
   Tablet,
@@ -19,12 +20,12 @@ import {
   RotateCcw,
   Sparkles,
   ChevronDown,
-  Layers,
   Flame,
   Link2,
-  Check
+  Check,
+  Gauge
 } from 'lucide-react';
-import type { DeviceType } from '../types/index.ts';
+import type { DeviceType, NetworkState } from '../types/index.ts';
 
 interface HeaderProps {
   onOpenQR: () => void;
@@ -43,7 +44,6 @@ export const Header: React.FC<HeaderProps> = ({
     setDeviceDetails,
     networkState,
     setNetworkState,
-    connectedDevices,
     conflicts,
     saveStatus,
     isDualSimulator,
@@ -74,47 +74,69 @@ export const Header: React.FC<HeaderProps> = ({
     { name: 'Pixel Tablet (Chrome)', type: 'tablet' }
   ];
 
+  const networkTabOptions: Array<{
+    id: NetworkState;
+    label: string;
+    icon: React.ReactNode;
+    activeTextClass?: string;
+  }> = [
+    {
+      id: 'online',
+      label: 'Online',
+      icon: <Wifi className="w-3 h-3 text-[#22C55E]" />,
+      activeTextClass: 'text-[#22C55E]'
+    },
+    {
+      id: 'offline',
+      label: 'Offline',
+      icon: <WifiOff className="w-3 h-3 text-[#F43F5E]" />,
+      activeTextClass: 'text-[#F43F5E]'
+    },
+    {
+      id: 'slow3g',
+      label: '3G',
+      icon: <Gauge className="w-3 h-3 text-[#E8913C]" />,
+      activeTextClass: 'text-[#E8913C]'
+    }
+  ];
+
+  const activeNetTab: NetworkState = networkState === 'flaky' ? 'slow3g' : networkState;
+
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md px-4 flex items-center justify-between gap-4">
-      {/* Brand & Title */}
+    <header className="sticky top-0 z-40 h-14 border-b border-white/[0.09] bg-[#07080A]/80 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] px-4 flex items-center justify-between gap-3">
+      {/* Brand Mark */}
       <div className="flex items-center gap-3">
-        <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-400 text-white shadow-lg shadow-indigo-500/25">
-          <Layers className="w-5 h-5 animate-pulse-subtle" />
+        <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#15181E] border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+          <span className="w-2.5 h-2.5 rounded-sm bg-[#E8913C]" />
         </div>
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="font-extrabold text-sm sm:text-base tracking-tight bg-gradient-to-r from-white via-slate-200 to-indigo-200 bg-clip-text text-transparent">
-              StateSync Web
-            </h1>
-            <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-              SNH-WD-01
-            </span>
-          </div>
-          <p className="hidden md:block text-[11px] text-slate-400 font-medium">
-            Websites That Resume Themselves Across Devices & Connectivity
-          </p>
+        <div className="flex items-center gap-2.5">
+          <h1 className="font-display font-bold text-sm sm:text-[15px] tracking-[-0.03em] text-[#FAFAFA]">
+            StateSync
+          </h1>
+          <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-white/[0.04] text-[10px] font-mono font-medium text-[#8E929B] border border-white/[0.08] tracking-[0.08em]">
+            SNH-WD-01
+          </span>
         </div>
       </div>
 
-      {/* Center: Device Identity & Network Control Badges */}
+      {/* Center: Device Identity, Network GlideTabs & Telemetry */}
       <div className="flex items-center gap-2">
-        {/* Device Identity Selector */}
         <div className="relative">
           <button
             onClick={() => setShowDevicePicker(!showDevicePicker)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 hover:border-indigo-500/50 text-xs font-medium text-slate-200 transition-all shadow-sm"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#0E1014] border border-white/[0.09] hover:border-white/[0.2] text-xs font-medium text-[#E4E4E7] transition-colors"
           >
-            {currentDevice.deviceType === 'desktop' && <Laptop className="w-3.5 h-3.5 text-sky-400" />}
-            {currentDevice.deviceType === 'tablet' && <Tablet className="w-3.5 h-3.5 text-indigo-400" />}
-            {currentDevice.deviceType === 'mobile' && <Smartphone className="w-3.5 h-3.5 text-emerald-400" />}
-            <span className="max-w-[130px] sm:max-w-[170px] truncate">{currentDevice.deviceName}</span>
-            <ChevronDown className="w-3 h-3 text-slate-400" />
+            {currentDevice.deviceType === 'desktop' && <Laptop className="w-3.5 h-3.5 text-[#8E929B]" />}
+            {currentDevice.deviceType === 'tablet' && <Tablet className="w-3.5 h-3.5 text-[#E8913C]" />}
+            {currentDevice.deviceType === 'mobile' && <Smartphone className="w-3.5 h-3.5 text-[#22C55E]" />}
+            <span className="max-w-[120px] sm:max-w-[165px] truncate">{currentDevice.deviceName}</span>
+            <ChevronDown className="w-3 h-3 text-[#8E929B]" />
           </button>
 
           {showDevicePicker && (
-            <div className="absolute top-full left-0 mt-1.5 w-60 rounded-xl bg-slate-900 border border-slate-800 p-2 shadow-2xl z-50 animate-in fade-in slide-in-from-top-2">
-              <div className="text-[10px] uppercase font-bold text-slate-400 px-2 py-1">
-                Switch Device Identity
+            <div className="absolute top-full left-0 mt-1.5 w-60 rounded-xl bg-[#0E1014] border border-white/[0.12] p-1.5 shadow-2xl z-50 animate-spring-up">
+              <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#8E929B] px-2.5 py-1.5">
+                Device Identity
               </div>
               {devicePresets.map((dev, idx) => (
                 <button
@@ -125,13 +147,13 @@ export const Header: React.FC<HeaderProps> = ({
                   }}
                   className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors text-left ${
                     currentDevice.deviceName === dev.name
-                      ? 'bg-indigo-600/30 text-indigo-300 border border-indigo-500/40'
-                      : 'hover:bg-slate-800 text-slate-300'
+                      ? 'bg-white/[0.07] text-[#FAFAFA] border border-white/[0.12]'
+                      : 'hover:bg-white/[0.04] text-[#A1A1AA]'
                   }`}
                 >
-                  {dev.type === 'desktop' && <Laptop className="w-3.5 h-3.5 text-sky-400" />}
-                  {dev.type === 'tablet' && <Tablet className="w-3.5 h-3.5 text-indigo-400" />}
-                  {dev.type === 'mobile' && <Smartphone className="w-3.5 h-3.5 text-emerald-400" />}
+                  {dev.type === 'desktop' && <Laptop className="w-3.5 h-3.5 text-[#8E929B]" />}
+                  {dev.type === 'tablet' && <Tablet className="w-3.5 h-3.5 text-[#E8913C]" />}
+                  {dev.type === 'mobile' && <Smartphone className="w-3.5 h-3.5 text-[#22C55E]" />}
                   <span className="truncate">{dev.name}</span>
                 </button>
               ))}
@@ -139,144 +161,113 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </div>
 
-        {/* Network State Pill & Quick Selector */}
-        <div className="flex items-center rounded-xl bg-slate-900 border border-slate-800 p-0.5">
-          <button
-            onClick={() => setNetworkState('online')}
-            title="Switch to Online"
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-colors ${
-              networkState === 'online'
-                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Wifi className="w-3 h-3" />
-            <span className="hidden sm:inline">Online</span>
-          </button>
+        <GlideTabs
+          size="xs"
+          options={networkTabOptions}
+          value={activeNetTab}
+          onChange={setNetworkState}
+          className="hidden md:inline-flex"
+        />
 
-          <button
-            onClick={() => setNetworkState('offline')}
-            title="Simulate Offline Network Drop"
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-colors ${
-              networkState === 'offline'
-                ? 'bg-rose-500/25 text-rose-300 border border-rose-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-rose-400'
-            }`}
-          >
-            <WifiOff className="w-3 h-3" />
-            <span className="hidden sm:inline">Offline</span>
-          </button>
-
-          <button
-            onClick={() => setNetworkState(networkState === 'slow3g' ? 'online' : 'slow3g')}
-            title="Simulate Slow 3G (1200ms Latency)"
-            className={`hidden lg:flex px-2 py-1 rounded-lg text-[11px] font-semibold items-center gap-1 transition-colors ${
-              networkState === 'slow3g'
-                ? 'bg-amber-500/25 text-amber-300 border border-amber-500/40 shadow-sm'
-                : 'text-slate-500 hover:text-slate-300'
-            }`}
-          >
-            <span>Slow 3G</span>
-          </button>
-        </div>
-
-        {/* Sync Status Badge */}
-        <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-medium bg-slate-900 border border-slate-800">
+        {/* Sync Status Readout */}
+        <div className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#0E1014] border border-white/[0.08] font-mono text-[11px]">
           {saveStatus === 'saved' && (
             <>
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-slate-300 font-mono text-[11px]">Synced (v{state.meta.version})</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" />
+              <span className="text-[#A1A1AA]">
+                SYNC <SlidingCounter value={state.meta.version} prefix="v" className="text-[#FAFAFA]" />
+              </span>
             </>
           )}
           {saveStatus === 'offline_queued' && (
             <>
-              <span className="w-2 h-2 rounded-full bg-rose-400" />
-              <span className="text-rose-300 font-mono text-[11px]">Offline Queue ({state.unsavedWork.uncommittedEditsCount})</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#F43F5E]" />
+              <span className="text-[#FDA4AF]">
+                QUEUE <SlidingCounter value={state.unsavedWork.uncommittedEditsCount} />
+              </span>
             </>
           )}
           {saveStatus === 'conflict' && (
             <>
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-              <span className="text-amber-300 font-mono text-[11px]">Conflict ({conflicts.length})</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E8913C]" />
+              <span className="text-[#F5B87A]">
+                CONFLICT ({conflicts.length})
+              </span>
             </>
           )}
         </div>
       </div>
 
-      {/* Right Controls: Simulator, QR, History, Chaos Dropdown */}
-      <div className="flex items-center gap-2">
-        {/* Dual Device Simulator Toggle */}
+      {/* Right Controls */}
+      <div className="flex items-center gap-1.5">
         <button
           onClick={() => setIsDualSimulator(!isDualSimulator)}
           title="Toggle Dual Device Side-by-Side Live Simulator"
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
             isDualSimulator
-              ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-600/30'
-              : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500 hover:text-white'
+              ? 'btn-keycap'
+              : 'bg-[#0E1014] text-[#E4E4E7] border border-white/[0.1] hover:border-white/[0.22]'
           }`}
         >
           <Columns className="w-3.5 h-3.5" />
-          <span className="hidden md:inline">Dual-Device Simulator</span>
+          <span className="hidden md:inline">Dual-Device</span>
         </button>
 
-        {/* Copy Magic Resume Link */}
         <button
           onClick={handleCopyMagicLink}
           title="Copy Portable Magic Resume Link (Open in Incognito or another device)"
-          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-indigo-500/50 text-xs font-semibold text-indigo-300 hover:text-white transition-colors"
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0E1014] border border-white/[0.09] hover:border-[#E8913C]/60 text-xs font-medium text-[#E4E4E7] transition-colors"
         >
-          {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Link2 className="w-3.5 h-3.5 text-indigo-400" />}
-          <span className="hidden xl:inline">{copiedLink ? 'Copied!' : 'Magic Link'}</span>
+          {copiedLink ? <Check className="w-3.5 h-3.5 text-[#22C55E]" /> : <Link2 className="w-3.5 h-3.5 text-[#E8913C]" />}
+          <span className="hidden xl:inline">{copiedLink ? 'Copied' : 'Magic Link'}</span>
         </button>
 
-        {/* QR Code Handoff Button */}
         <button
           onClick={onOpenQR}
-          title="Open Device Pairing & QR Code"
-          className="p-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-indigo-500/50 text-slate-300 hover:text-white transition-colors"
+          title="Device Pairing & QR Code"
+          className="p-1.5 rounded-lg bg-[#0E1014] border border-white/[0.09] hover:border-white/[0.22] text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
         >
-          <QrCode className="w-4 h-4 text-indigo-400" />
+          <QrCode className="w-4 h-4" />
         </button>
 
-        {/* Time-Travel Event History */}
         <button
           onClick={onOpenHistory}
-          title="Time-Travel Event Sourcing Timeline"
-          className="p-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-indigo-500/50 text-slate-300 hover:text-white transition-colors"
+          title="Time-Travel Event History"
+          className="p-1.5 rounded-lg bg-[#0E1014] border border-white/[0.09] hover:border-white/[0.22] text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
         >
-          <History className="w-4 h-4 text-sky-400" />
+          <History className="w-4 h-4" />
         </button>
 
         {/* Chaos Monkey Dropdown */}
         <div className="relative">
           <button
             onClick={() => setShowChaosMenu(!showChaosMenu)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-950/70 to-amber-950/70 border border-rose-500/40 text-rose-200 hover:text-white text-xs font-bold transition-all shadow-sm"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#15181E] border border-[#FF5A3A]/35 hover:border-[#FF5A3A]/70 text-[#F4F4F5] text-xs font-medium transition-colors"
           >
-            <Flame className="w-3.5 h-3.5 text-rose-400 animate-pulse" />
-            <span className="hidden sm:inline">Chaos Monkey</span>
-            <ChevronDown className="w-3 h-3 text-rose-300" />
+            <Flame className="w-3.5 h-3.5 text-[#FF5A3A]" />
+            <span className="hidden sm:inline">Chaos</span>
+            <ChevronDown className="w-3 h-3 text-[#8E929B]" />
           </button>
 
           {showChaosMenu && (
-            <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl bg-slate-900 border border-rose-500/30 p-2.5 shadow-2xl z-50 animate-in fade-in slide-in-from-top-2">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-rose-400 px-2 py-1 flex items-center justify-between">
-                <span>Resilience Stress Testing</span>
-                <Flame className="w-3 h-3 text-rose-400" />
+            <div className="absolute right-0 top-full mt-2 w-72 rounded-xl bg-[#0E1014] border border-white/[0.14] p-2 shadow-2xl z-50 animate-spring-up">
+              <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#FF5A3A] px-2 py-1.5 flex items-center justify-between border-b border-white/[0.07] mb-1">
+                <span>Fault Injection</span>
+                <Flame className="w-3 h-3" />
               </div>
 
-              <div className="space-y-1 mt-1">
+              <div className="space-y-0.5">
                 <button
                   onClick={() => {
                     setShowChaosMenu(false);
                     simulateCrash();
                   }}
-                  className="w-full text-left p-2 rounded-lg hover:bg-slate-800 text-xs text-slate-200 flex items-start gap-2.5 transition-colors"
+                  className="w-full text-left p-2 rounded-lg hover:bg-white/[0.05] text-xs text-[#E4E4E7] flex items-start gap-2.5 transition-colors"
                 >
-                  <RefreshCw className="w-4 h-4 text-rose-400 mt-0.5 flex-shrink-0" />
+                  <RefreshCw className="w-3.5 h-3.5 text-[#FF5A3A] mt-0.5 flex-shrink-0" />
                   <div>
-                    <div className="font-semibold text-rose-200">Simulate Browser Crash</div>
-                    <div className="text-[10px] text-slate-400">Abrupt reload: verifies crash-proof state hydration</div>
+                    <div className="font-semibold">Simulate Browser Crash</div>
+                    <div className="text-[10px] text-[#8E929B]">Abrupt reload from WAL snapshot</div>
                   </div>
                 </button>
 
@@ -285,12 +276,12 @@ export const Header: React.FC<HeaderProps> = ({
                     setShowChaosMenu(false);
                     simulateConcurrentConflict();
                   }}
-                  className="w-full text-left p-2 rounded-lg hover:bg-slate-800 text-xs text-slate-200 flex items-start gap-2.5 transition-colors"
+                  className="w-full text-left p-2 rounded-lg hover:bg-white/[0.05] text-xs text-[#E4E4E7] flex items-start gap-2.5 transition-colors"
                 >
-                  <AlertTriangle className="w-4 h-4 text-amber-400 mt-0.5 flex-shrink-0" />
+                  <AlertTriangle className="w-3.5 h-3.5 text-[#E8913C] mt-0.5 flex-shrink-0" />
                   <div>
-                    <div className="font-semibold text-amber-200">Inject Concurrent Edit Conflict</div>
-                    <div className="text-[10px] text-slate-400">Forces 3-way merge conflict resolution modal</div>
+                    <div className="font-semibold">Inject Edit Conflict</div>
+                    <div className="text-[10px] text-[#8E929B]">Triggers 3-way merge diff modal</div>
                   </div>
                 </button>
 
@@ -299,12 +290,12 @@ export const Header: React.FC<HeaderProps> = ({
                     setShowChaosMenu(false);
                     simulateDeviceHandoffTrigger();
                   }}
-                  className="w-full text-left p-2 rounded-lg hover:bg-slate-800 text-xs text-slate-200 flex items-start gap-2.5 transition-colors"
+                  className="w-full text-left p-2 rounded-lg hover:bg-white/[0.05] text-xs text-[#E4E4E7] flex items-start gap-2.5 transition-colors"
                 >
-                  <Sparkles className="w-4 h-4 text-indigo-400 mt-0.5 flex-shrink-0" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#38BDF8] mt-0.5 flex-shrink-0" />
                   <div>
-                    <div className="font-semibold text-indigo-200">Simulate Cross-Device Handoff</div>
-                    <div className="text-[10px] text-slate-400">Reconstructs exact context from Tablet B</div>
+                    <div className="font-semibold">Simulate Device Handoff</div>
+                    <div className="text-[10px] text-[#8E929B]">Synthesizes context from Tablet B</div>
                   </div>
                 </button>
 
@@ -313,25 +304,25 @@ export const Header: React.FC<HeaderProps> = ({
                     setShowChaosMenu(false);
                     simulateStaleReturnDays(4);
                   }}
-                  className="w-full text-left p-2 rounded-lg hover:bg-slate-800 text-xs text-slate-200 flex items-start gap-2.5 transition-colors"
+                  className="w-full text-left p-2 rounded-lg hover:bg-white/[0.05] text-xs text-[#E4E4E7] flex items-start gap-2.5 transition-colors"
                 >
-                  <History className="w-4 h-4 text-purple-400 mt-0.5 flex-shrink-0" />
+                  <History className="w-3.5 h-3.5 text-[#A1A1AA] mt-0.5 flex-shrink-0" />
                   <div>
-                    <div className="font-semibold text-purple-200">Simulate Return After 4 Days</div>
-                    <div className="text-[10px] text-slate-400">Demonstrates deep multi-day operational recall</div>
+                    <div className="font-semibold">Return After 4 Days</div>
+                    <div className="text-[10px] text-[#8E929B]">Multi-day operational recall</div>
                   </div>
                 </button>
 
-                <div className="border-t border-slate-800 my-1 pt-1">
+                <div className="border-t border-white/[0.07] my-1 pt-1">
                   <button
                     onClick={() => {
                       setShowChaosMenu(false);
                       resetAll();
                     }}
-                    className="w-full text-left p-2 rounded-lg hover:bg-rose-950/40 text-xs text-rose-300 flex items-center gap-2 transition-colors"
+                    className="w-full text-left p-2 rounded-lg hover:bg-[#F43F5E]/10 text-xs text-[#FDA4AF] flex items-center gap-2 transition-colors"
                   >
-                    <RotateCcw className="w-3.5 h-3.5 text-rose-400" />
-                    <span className="font-semibold">Reset to Default State</span>
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span className="font-medium">Reset Session State</span>
                   </button>
                 </div>
               </div>
@@ -339,16 +330,14 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </div>
 
-        {/* State Telemetry Drawer Trigger */}
         <button
           onClick={onOpenInspector}
-          title="Open Operational State Inspector"
-          className="p-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-indigo-500/50 text-slate-300 hover:text-white transition-colors"
+          title="Operational State Telemetry"
+          className="p-1.5 rounded-lg bg-[#0E1014] border border-white/[0.09] hover:border-white/[0.22] text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
         >
-          <Terminal className="w-4 h-4 text-emerald-400" />
+          <Terminal className="w-4 h-4" />
         </button>
       </div>
     </header>
   );
 };
-

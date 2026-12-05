@@ -1,86 +1,74 @@
 // ========================================================
 // Interactive 3-Way Conflict Resolution Modal
-// Solves: Conflict resolution across concurrent offline/online edits
 // ========================================================
 import React from 'react';
 import { useOperationalState } from '../engine/StateContext';
-import { 
-  GitMerge, 
-  GitFork, 
-  Check, 
-  AlertTriangle, 
-  Laptop, 
-  Tablet, 
-  ArrowRight, 
-  ShieldAlert,
-  Sparkles
-} from 'lucide-react';
+import { GitFork, Check, Laptop, Tablet, ShieldAlert, Sparkles } from 'lucide-react';
 
 export const ConflictModal: React.FC = () => {
   const { conflicts, resolveConflict } = useOperationalState();
 
   if (conflicts.length === 0) return null;
 
-  const activeConflict = conflicts[0]; // Resolve first conflict in queue
+  const activeConflict = conflicts[0];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-3xl overflow-hidden rounded-2xl bg-slate-900 border border-amber-500/40 p-6 shadow-2xl">
-        {/* Glow Header */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#07080A]/85 backdrop-blur-md animate-spring-up">
+      <div className="relative w-full max-w-3xl overflow-hidden rounded-xl bg-[#0E1014] border border-white/[0.16] p-6 shadow-2xl">
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#FF5A3A] via-[#E8913C] to-[#F5B87A]" />
 
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
-              <ShieldAlert className="w-6 h-6" />
+            <div className="p-2 rounded-lg bg-[#E8913C]/10 text-[#E8913C] border border-[#E8913C]/30">
+              <ShieldAlert className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-white">
-                  Concurrent Operational Conflict Detected
+              <div className="flex items-center gap-2.5">
+                <h2 className="font-display text-base font-bold text-[#FAFAFA]">
+                  Concurrent Operational Conflict
                 </h2>
-                <span className="px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                  {conflicts.length} Pending
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#E8913C]/15 text-[#E8913C] border border-[#E8913C]/30">
+                  {conflicts.length} PENDING
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Both devices made edits while disconnected. Choose how to reconcile the state:
+              <p className="text-xs text-[#8E929B] mt-0.5">
+                Both devices mutated state while offline. Select reconciliation strategy:
               </p>
             </div>
           </div>
         </div>
 
-        {/* Conflicting Field Banner */}
-        <div className="my-4 p-3 rounded-xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-            Conflict Target:
+        {/* Target Path */}
+        <div className="my-4 px-3.5 py-2.5 rounded-lg bg-[#07080A] border border-white/[0.08] flex items-center justify-between">
+          <span className="text-[11px] font-mono text-[#8E929B] uppercase tracking-[0.12em]">
+            Target Field
           </span>
-          <span className="text-xs font-mono font-bold text-amber-300 px-2.5 py-1 rounded bg-amber-950/40 border border-amber-500/30">
+          <span className="text-xs font-mono font-semibold text-[#E8913C]">
             {activeConflict.fieldLabel} ({activeConflict.path})
           </span>
         </div>
 
-        {/* 3-Way Side-by-Side Diff Comparison */}
+        {/* Side-by-Side Diff */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-5">
-          {/* Local Device Option */}
-          <div className="p-4 rounded-xl bg-slate-800/40 border border-indigo-500/30 relative flex flex-col justify-between hover:border-indigo-500/60 transition-colors">
+          {/* Local */}
+          <div className="p-4 rounded-xl bg-[#07080A] border border-white/[0.1] flex flex-col justify-between hover:border-white/[0.22] transition-colors">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2 text-indigo-400">
-                  <Laptop className="w-4 h-4" />
-                  <span className="text-xs font-bold uppercase tracking-wider">
-                    Local Device (This Machine)
+                <div className="flex items-center gap-2 text-[#FAFAFA]">
+                  <Laptop className="w-4 h-4 text-[#8E929B]" />
+                  <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.1em]">
+                    Local Device
                   </span>
                 </div>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[10px] font-mono text-[#8E929B]">
                   {new Date(activeConflict.localDevice.timestamp).toLocaleTimeString()}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mb-2 font-medium">
+              <p className="text-xs text-[#8E929B] mb-2.5">
                 {activeConflict.localDevice.name}
               </p>
 
-              <div className="p-3 rounded-lg bg-slate-950/80 border border-slate-700/80 font-mono text-sm text-indigo-200 break-words">
+              <div className="p-3 rounded-lg bg-[#0E1014] border border-white/[0.08] font-mono text-xs text-[#FAFAFA] break-words">
                 {typeof activeConflict.localValue === 'object'
                   ? JSON.stringify(activeConflict.localValue, null, 2)
                   : String(activeConflict.localValue)}
@@ -89,32 +77,32 @@ export const ConflictModal: React.FC = () => {
 
             <button
               onClick={() => resolveConflict(activeConflict.id, 'keep_local')}
-              className="mt-4 w-full py-2 px-3 rounded-lg text-xs font-semibold bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white border border-indigo-500/40 transition-all flex items-center justify-center gap-1.5"
+              className="mt-4 w-full py-2 px-3 rounded-lg text-xs font-semibold bg-[#15181E] hover:bg-white/[0.08] text-[#FAFAFA] border border-white/[0.14] transition-colors flex items-center justify-center gap-1.5"
             >
               <Check className="w-3.5 h-3.5" />
               Keep Local Changes
             </button>
           </div>
 
-          {/* Remote Device Option */}
-          <div className="p-4 rounded-xl bg-slate-800/40 border border-emerald-500/30 relative flex flex-col justify-between hover:border-emerald-500/60 transition-colors">
+          {/* Remote */}
+          <div className="p-4 rounded-xl bg-[#07080A] border border-[#E8913C]/35 flex flex-col justify-between hover:border-[#E8913C]/65 transition-colors">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2 text-emerald-400">
+                <div className="flex items-center gap-2 text-[#E8913C]">
                   <Tablet className="w-4 h-4" />
-                  <span className="text-xs font-bold uppercase tracking-wider">
+                  <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.1em]">
                     Remote Device
                   </span>
                 </div>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[10px] font-mono text-[#8E929B]">
                   {new Date(activeConflict.remoteDevice.timestamp).toLocaleTimeString()}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mb-2 font-medium">
+              <p className="text-xs text-[#8E929B] mb-2.5">
                 {activeConflict.remoteDevice.name}
               </p>
 
-              <div className="p-3 rounded-lg bg-slate-950/80 border border-slate-700/80 font-mono text-sm text-emerald-200 break-words">
+              <div className="p-3 rounded-lg bg-[#0E1014] border border-white/[0.08] font-mono text-xs text-[#F5B87A] break-words">
                 {typeof activeConflict.remoteValue === 'object'
                   ? JSON.stringify(activeConflict.remoteValue, null, 2)
                   : String(activeConflict.remoteValue)}
@@ -123,7 +111,7 @@ export const ConflictModal: React.FC = () => {
 
             <button
               onClick={() => resolveConflict(activeConflict.id, 'keep_remote')}
-              className="mt-4 w-full py-2 px-3 rounded-lg text-xs font-semibold bg-emerald-600/30 hover:bg-emerald-600 text-emerald-200 hover:text-white border border-emerald-500/40 transition-all flex items-center justify-center gap-1.5"
+              className="mt-4 w-full py-2 px-3 rounded-lg text-xs font-semibold bg-[#22C55E]/15 hover:bg-[#22C55E]/25 text-[#22C55E] border border-[#22C55E]/35 transition-colors flex items-center justify-center gap-1.5"
             >
               <Check className="w-3.5 h-3.5" />
               Accept Remote Changes
@@ -131,28 +119,24 @@ export const ConflictModal: React.FC = () => {
           </div>
         </div>
 
-        {/* Advanced Smart Resolution Options */}
-        <div className="pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => resolveConflict(activeConflict.id, 'fork')}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-colors"
-            >
-              <GitFork className="w-3.5 h-3.5 text-purple-400" />
-              Fork as Alternate Branch
-            </button>
-          </div>
+        <div className="pt-3 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3">
+          <button
+            onClick={() => resolveConflict(activeConflict.id, 'fork')}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-[#A1A1AA] hover:text-[#FAFAFA] bg-[#15181E] border border-white/[0.08] hover:border-white/[0.2] transition-colors"
+          >
+            <GitFork className="w-3.5 h-3.5 text-[#E8913C]" />
+            Fork Alternate Branch
+          </button>
 
           <button
             onClick={() => resolveConflict(activeConflict.id, 'merge_both')}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-600 hover:opacity-95 shadow-lg shadow-orange-600/20 transition-all"
+            className="btn-keycap flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            Smart 3-Way CRDT Auto-Merge (Preserve Both)
+            Smart 3-Way CRDT Auto-Merge
           </button>
         </div>
       </div>
     </div>
   );
 };
-

@@ -35,6 +35,7 @@ export class SyncMesh {
   private networkState: NetworkState = 'online';
   private serverUrl: string;
   private isConnecting = false;
+  private isDestroyed = false;
   private reconnectTimer: any = null;
   private heartbeatTimer: any = null;
   private registeredDevices: Map<string, DeviceInfo> = new Map();
@@ -273,6 +274,7 @@ export class SyncMesh {
   }
 
   private sendWireMessage(msg: SyncMessage): void {
+    if (this.isDestroyed) return;
     // BroadcastChannel for instant local tabs
     if (this.broadcastChannel) {
       try {
@@ -359,10 +361,23 @@ export class SyncMesh {
   }
 
   public destroy() {
+    this.isDestroyed = true;
     clearInterval(this.heartbeatTimer);
     clearTimeout(this.reconnectTimer);
-    if (this.broadcastChannel) this.broadcastChannel.close();
-    if (this.ws) this.ws.close();
+    if (this.broadcastChannel) {
+      this.broadcastChannel.close();
+      this.broadcastChannel = null;
+    }
+    if (this.ws) {
+      if (this.ws.readyState === WebSocket.OPEN) {
+        this.ws.close();
+      } else {
+        this.ws.onopen = null;
+        this.ws.onclose = null;
+        this.ws.onerror = null;
+      }
+      this.ws = null;
+    }
   }
 }
 
