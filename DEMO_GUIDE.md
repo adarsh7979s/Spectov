@@ -54,6 +54,6 @@ Use this step-by-step walkthrough for live hackathon judging, demo recording, or
 2. **Can judges test with their own phones?**
    - Yes: click the **QR Code** icon in the header to pair any mobile device on the local network.
 3. **Are automated tests passing?**
-   - Run `node test/e2e_sync_test.js` (WebSocket mesh test)
-   - Run `npx tsx test/conflict_resolver_test.js` (CRDT 3-way merge test)
+   - Run `npm test` (`node test/conflict_resolver_test.js` — CRDT 3-way merge, formula engine & portable link tests)
+   - Run `node test/e2e_sync_test.js` (WebSocket mesh & REST persistence test; start server first via `npm run server` or `npm run dev:all`)
 

@@ -9,6 +9,7 @@
     "dev:all": "concurrently -k \"node server/server.js\" \"vite\"",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test": "node test/conflict_resolver_test.js",
     "preview": "vite preview"
   },
   "dependencies": {
